@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BES xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="BES.xsd">
+	<Fixlet>
+		<Title>Create Local Account and Add to Administrators - Windows</Title>
+		<Description><![CDATA[
+<P>This Fixlet creates a local user account and adds it to the built-in local <B>Administrators</B> group (SID S-1-5-32-544, so it works on non-English Windows).</P>
+<P>The password is sent as a <B>secure parameter</B>: it is encrypted to each targeted endpoint, is not stored in the action, and is not shown in action history. If the account already exists, its password is left unchanged and the account is only added to Administrators.</P>
+<P><B>Take this action from the BigFix Console.</B> The form below is not processed by WebUI.</P>
+<TABLE>
+<TR><TD><LABEL for=lauser>Username (max 20 chars):</LABEL></TD><TD><INPUT id=lauser type=text name=lauser maxlength=20></TD></TR>
+<TR><TD><LABEL for=lapass>Password:</LABEL></TD><TD><INPUT id=lapass type=password name=lapass></TD></TR>
+<TR><TD><LABEL for=lapass2>Confirm password:</LABEL></TD><TD><INPUT id=lapass2 type=password name=lapass2></TD></TR>
+</TABLE>
+<P>Exit codes: 0 = success, 1 = invalid username, 2 = account creation failed (often password policy), 3 = adding to Administrators failed.</P>
+<P>Requirements: Windows 10 / Server 2016 or later (Microsoft.PowerShell.LocalAccounts module). Domain controllers are excluded.</P>
+<SCRIPT>
+document.body.ontakeaction = function() {
+  var u = document.getElementById("lauser").value;
+  var p = document.getElementById("lapass").value;
+  var p2 = document.getElementById("lapass2").value;
+  if (u == null || u == "") { alert("Enter a username on the Description tab."); return false; }
+  if (p == null || p == "") { alert("Enter a password on the Description tab."); return false; }
+  if (p != p2) { alert("The passwords do not match."); return false; }
+  TakeSecureFixletAction(Relevance('id of current fixlet'), Relevance('id of current bes site'), "Action1", { username: u }, { password: p });
+  return false;
+};
+</SCRIPT>
+]]></Description>
+		<Relevance>windows of operating system</Relevance>
+		<Relevance>not exists value "ProductType" whose (it as string as lowercase = "lanmannt") of key "HKLM\SYSTEM\CurrentControlSet\Control\ProductOptions" of native registry</Relevance>
+		<Relevance>exists folder "WindowsPowerShell\v1.0\Modules\Microsoft.PowerShell.LocalAccounts" of native system folder</Relevance>
+		<Relevance>exists file "WindowsPowerShell\v1.0\powershell.exe" of native system folder</Relevance>
+		<Category>Configuration</Category>
+		<Source>Internal</Source>
+		<MIMEField>
+			<Name>x-fixlet-modification-time</Name>
+			<Value>Tue, 01 Dec 2026 21:29:10 +0000</Value>
+		</MIMEField>
+		<Domain>BESC</Domain>
+		<Action ID="Action1">
+			<Description>
+				<PreLink>Click </PreLink>
+				<Link>here</Link>
+				<PostLink> to create the local account and add it to Administrators (fill in the form on the Description tab first).</PostLink>
+			</Description>
+			<ActionScript MIMEType="application/x-Fixlet-Windows-Shell"><![CDATA[// Username = normal parameter, password = SecureParameter (both set by the Description tab form).
+// Do not add "action parameter query" lines here - they conflict with TakeSecureFixletAction.
+continue if {exists parameter "username" of action}
+continue if {exists parameter "password" of action}
+
+// 64-bit PowerShell is required: the LocalAccounts module is not available to 32-bit PowerShell on x64.
+action uses wow64 redirection {not x64 of operating system}
+
+delete "{pathname of client folder of current site}\__LocalAdmin.ps1"
+delete __createfile
+
+createfile until _END_OF_SCRIPT_
+$ErrorActionPreference = 'Stop'
+$user = @'
+{parameter "username" of action}
+'@
+$pw = @'
+{parameter "password" of action}
+'@
+# Remove this script from disk immediately - the values are already loaded in memory.
+Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+
+$user = $user.Trim()
+if ($user.Length -lt 1 -or $user.Length -gt 20 -or $user -match '["/\\\[\]:;|=,+*?<>@]') {{ exit 1 }
+
+try {{
+    $secure = ConvertTo-SecureString -String $pw -AsPlainText -Force
+    Remove-Variable -Name pw -ErrorAction SilentlyContinue
+    $existing = Get-LocalUser -Name $user -ErrorAction SilentlyContinue
+    if (-not $existing) {{
+        New-LocalUser -Name $user -Password $secure -Description 'Created by BigFix' | Out-Null
+    }
+}
+catch {{ exit 2 }
+
+try {{
+    Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $user
+}
+catch [Microsoft.PowerShell.Commands.MemberExistsException] {{ }
+catch {{ exit 3 }
+
+exit 0
+_END_OF_SCRIPT_
+
+move __createfile "{pathname of client folder of current site}\__LocalAdmin.ps1"
+
+waithidden "{pathname of native system folder}\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{pathname of client folder of current site}\__LocalAdmin.ps1"
+parameter "rc" = "{exit code of action}"
+
+// Belt and braces: make sure the script is gone even if PowerShell failed early.
+delete "{pathname of client folder of current site}\__LocalAdmin.ps1"
+
+continue if {parameter "rc" = "0"}]]></ActionScript>
+			<SuccessCriteria Option="RunToCompletion"></SuccessCriteria>
+		</Action>
+	</Fixlet>
+</BES>
