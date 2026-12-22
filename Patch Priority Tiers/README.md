@@ -15,6 +15,8 @@ Features:
 - A computer group filter for the whole report, and a **Compliance by computer group** table (patch cadence, overdue items, compliance and required software per group)
 - Select open items and **Deploy selected**: in the BigFix UI this creates a deployment directly; in the Console it opens the Take Action dialog. The Console can also build a baseline from the selection
 
+![Patch Priority Tiers report tracking a CVE](images/026-cve-tracking.png)
+
 | Tier | Setting value | Use for | KEV | Critical | Other | Compliance |
 | --- | --- | --- | --- | --- | --- | --- |
 | Tier 1 | `Tier1-Critical` | DMZ, internet-facing, major applications | 2 days | 7 days | 7 days | 95% passing |
@@ -51,6 +53,59 @@ The targets are examples. Change them in the dashboard's **Configure** panel.
 3. Run a tier task against a few systems.
 4. In the BigFix UI, go to **Reporting** > **Scripted Reports**, paste `dashboards/PatchPriorityTiers_ScriptedReport.html`, click **View report**, then **Save Report**.
 5. Optional: add `dashboards/PatchPriorityTiers.ojo` to your custom site for the Console version, which can import baselines directly and take action on selected Fixlets.
+
+## Screenshots
+
+Every setup step has a screenshot in [`images/`](images). System names, user names and paths from the author's lab are blurred. A few were taken on earlier versions of the report, so labels and version numbers can differ slightly from what you see.
+
+| Open items filtered to one tier | Deploy panel with the review gate | Console dashboard |
+| --- | --- | --- |
+| ![Open items](images/027-open-items.png) | ![Deploy review gate](images/029-deploy-review-gate.png) | ![Console dashboard](images/034-console-dashboard.png) |
+
+<details><summary>All screenshots</summary>
+
+| # | Shows |
+| --- | --- |
+| [001](images/001-repo-page.png) | Repo page |
+| [002](images/002-repo-folder.png) | Repo folder |
+| [003](images/003-download-zip.png) | Download zip |
+| [004](images/004-extract-all.png) | Extract all |
+| [005](images/005-extract-dialog.png) | Extract dialog |
+| [006](images/006-console-import.png) | Console import |
+| [007](images/007-select-bes-files.png) | Select bes files |
+| [008](images/008-import-create-in-site.png) | Import create in site |
+| [009](images/009-analyses-node.png) | Analyses node |
+| [010](images/010-analysis-activated.png) | Analysis activated |
+| [011](images/011-task-details.png) | Task details |
+| [012](images/012-take-action-target.png) | Take action target |
+| [012a](images/012a-notepad-run-as-admin.png) | Notepad run as admin |
+| [012b](images/012b-uac-prompt.png) | Uac prompt |
+| [012c](images/012c-notepad-file-open.png) | Notepad file open |
+| [012d](images/012d-appconfig-path.png) | Appconfig path |
+| [013](images/013-open-with-notepad.png) | Open with notepad |
+| [014](images/014-appconfig-settings.png) | Appconfig settings |
+| [015](images/015-restart-bes-ui-service.png) | Restart bes ui service |
+| [016](images/016-scripted-reports-menu.png) | Scripted reports menu |
+| [017](images/017-paste-report-code.png) | Paste report code |
+| [018](images/018-save-report.png) | Save report |
+| [019](images/019-report-header.png) | Report header |
+| [020](images/020-configure-tiers.png) | Configure tiers |
+| [021](images/021-compliance-checklists.png) | Compliance checklists |
+| [022](images/022-software-check-picker.png) | Software check picker |
+| [023](images/023-software-checks.png) | Software checks |
+| [024](images/024-export-report.png) | Export report |
+| [025](images/025-editor-pasted-code.png) | Editor pasted code |
+| [026](images/026-cve-tracking.png) | Cve tracking |
+| [027](images/027-open-items.png) | Open items |
+| [028](images/028-deploy-panel.png) | Deploy panel |
+| [029](images/029-deploy-review-gate.png) | Deploy review gate |
+| [030](images/030-add-files-to-site-menu.png) | Add files to site menu |
+| [031](images/031-open-ojo.png) | Open ojo |
+| [032](images/032-add-files-to-site-dialog.png) | Add files to site dialog |
+| [033](images/033-dashboards-node.png) | Dashboards node |
+| [034](images/034-console-dashboard.png) | Console dashboard |
+
+</details>
 
 ## Compliance frameworks
 
