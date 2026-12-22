@@ -1,0 +1,1692 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BES>
+  <Wizard>
+    <Title>Patch Priority Tiers</Title>
+    <UIHooks LaunchType="Document" Menu="True" NavBar="" />
+    <DefaultPage>Page1</DefaultPage>
+    <Page Name="Page1" DocType="HTML5">
+      <Title>Patch Priority Tiers</Title>
+      <HTML><![CDATA[
+<!-- Patch Priority Tiers Dashboard v2.18 (2026-12-22) - BigFix reference example -->
+<style>
+  #ppt {
+    --bg: #f4f6fb; --surface: #ffffff; --surface-2: #f0f3f9; --ink: #191919; --ink-2: #5f6673; --line: #e2e6ee; --axis: #c2c2c2;
+    --accent: #3b5bdb; --accent-2: #7048e8; --glow: rgba(59, 91, 219, 0.10); --input: #ffffff;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894;
+    --crit: #dc3c3d; --serious: #f18a59; --warn: #fbb315; --good: #0aac23; --track: #257de0;
+    font-family: "Segoe UI", "HCLTech Roobert", Arial, sans-serif; font-size: 13px; color: var(--ink);
+    background: var(--bg); padding: 16px; border-radius: 12px;
+  }
+  #ppt[data-theme="dark"] {
+    --bg: #0b0d12; --surface: #161a22; --surface-2: #1d222c; --ink: #eef1f6; --ink-2: #9aa3b2; --line: #2a303c; --axis: #474747;
+    --accent: #5c7cfa; --accent-2: #9775fa; --glow: rgba(92, 124, 250, 0.22); --input: #11141a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --track: #338ced;
+  }
+  #ppt * { box-sizing: border-box; }
+  #ppt .hero { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 18px 20px; border-radius: 12px;
+    background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%); color: #fff; box-shadow: 0 8px 28px var(--glow); }
+  #ppt .hero h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 0.2px; }
+  #ppt .hero .ver { font-size: 12px; font-weight: 600; padding: 2px 8px; margin-left: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); vertical-align: middle; }
+  #ppt .hero .tag { opacity: 0.85; font-size: 12px; margin-top: 2px; }
+  #ppt .hero button { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+  #ppt .hero button:hover { background: rgba(255, 255, 255, 0.28); }
+  #ppt button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; }
+  #ppt button:hover { border-color: var(--accent); }
+  #ppt button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #ppt input, #ppt select { font: inherit; color: var(--ink); background: var(--input); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  #ppt h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 600; }
+  #ppt .muted { color: var(--ink-2); }
+  #ppt .focuspick { margin: 8px 0 0; }
+  #ppt .focuslist { display: none; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-top: 6px; padding: 4px 8px; }
+  #ppt .focuslist.open { display: block; }
+  #ppt .focuslist label { display: flex; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--surface-2); cursor: pointer; }
+  #ppt .focuslist .cnt { margin-left: auto; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+  #ppt .fsel { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--accent); border-radius: 999px; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 12px; }
+  #ppt .focusbox { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px; }
+  #ppt .focusbox .fhead { font-size: 15px; margin-bottom: 4px; }
+  #ppt .focusbox .big { font-size: 22px; font-weight: 700; color: var(--accent); }
+  #ppt .focusbox .bad { color: var(--crit); font-weight: 600; }
+  #ppt .fchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  #ppt .fchip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--surface-2); cursor: pointer; }
+  #ppt .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+  #ppt .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; overflow: hidden; }
+  #ppt .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--k, var(--accent)); }
+  #ppt .kpi .v { font-size: 28px; font-weight: 600; line-height: 1.15; }
+  #ppt .kpi .l { color: var(--ink-2); font-size: 12px; }
+  #ppt .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin: 12px 0; }
+  #ppt .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 18px var(--glow); }
+  #ppt .card .top { display: flex; gap: 14px; align-items: center; }
+  #ppt .card .name { font-size: 15px; font-weight: 600; }
+  #ppt .ring { flex: none; }
+  #ppt .ring circle { transition: stroke-dasharray 0.9s ease; }
+  #ppt .stat { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 5px 0; }
+  #ppt .bar { display: flex; gap: 2px; height: 10px; margin: 10px 0 6px; }
+  #ppt .bar span { display: block; height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  #ppt .bar.empty { background: var(--surface-2); border-radius: 4px; }
+  #ppt .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink-2); font-size: 12px; margin: 6px 0; }
+  #ppt .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #ppt .c-over { background: var(--crit); } #ppt .c-risk { background: var(--serious); } #ppt .c-soon { background: var(--warn); }
+  #ppt .c-ok { background: var(--track); } #ppt .c-clean { background: var(--good); }
+  #ppt .panelbox { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+  #ppt .chart .row { display: grid; grid-template-columns: 110px 1fr 50px; align-items: center; gap: 10px; margin: 8px 0; }
+  #ppt .chart .track { display: flex; gap: 2px; height: 16px; }
+  #ppt .chart .track span { display: block; height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  #ppt .tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  #ppt table { border-collapse: collapse; width: 100%; }
+  #ppt table, #ppt th, #ppt td, #ppt input, #ppt select, #ppt button, #ppt textarea { color: var(--ink); font-size: 13px; font-family: inherit; }
+  #ppt .chip, #ppt .pill { font-size: 12px; }
+  #ppt #itemRows td:nth-child(2), #ppt #itemRows td:nth-child(3), #ppt #sysRows td:first-child { white-space: nowrap; }
+  #ppt #itemRows td:nth-child(7) { min-width: 340px; }
+  #ppt #itemRows td:nth-child(8) { max-width: 260px; }
+  #ppt th, #ppt td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  #ppt th { background: var(--surface-2); color: var(--ink-2); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+  #ppt tbody tr:hover td { background: var(--surface-2); }
+  #ppt .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
+  #ppt .pill.c-soon { color: #0b0b0b; }
+  #ppt .chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 4px 0; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); font-size: 12px; white-space: nowrap; }
+  #ppt .chip.bad { border-color: var(--crit); }
+  #ppt .chip.good { border-color: var(--good); }
+  #ppt .chip .mini { display: inline-block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  #ppt .chip .mini i { display: block; height: 100%; }
+  #ppt .warn { background: rgba(241, 138, 89, 0.12); border: 1px solid var(--serious); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  #ppt .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; display: none; }
+  #ppt .panel table { width: auto; }
+  #ppt .panel td, #ppt .panel th { padding: 5px 6px; }
+  #ppt .panel h4 { margin: 16px 0 6px; }
+  #ppt textarea.out { width: 100%; height: 150px; font-family: Consolas, monospace; font-size: 12px; color: var(--ink); background: var(--input); border: 1px solid var(--line); border-radius: 8px; }
+  #ppt a.sys { cursor: pointer; color: var(--accent); text-decoration: none; font-weight: 600; }
+  #ppt a.sys:hover, #ppt #itemRows a:hover { text-decoration: underline; }
+  #ppt #itemRows a { color: var(--accent); }
+  #ppt .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 10px; }
+  #ppt:not(.in-console) .console-only { display: none !important; }
+  #ppt:not(.in-console):not(.ui-api) .pick-only { display: none !important; }
+  #ppt .selbar { display: inline-flex; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
+  #ppt table.sched { width: auto; margin: 6px 0 10px; }
+  #ppt table.sched td { border: none; padding: 6px 8px 6px 0; }
+  #ppt table.sched label { margin-right: 10px; white-space: nowrap; }
+  #ppt .scopebar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0 0; }
+  #ppt .scopebar select { min-width: 260px; }
+  #ppt .scopeon { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(241, 138, 89, 0.15); border: 1px solid var(--serious); }
+  #ppt.scoped .scopebar select { border: 2px solid var(--serious); }
+  #ppt a.grp { cursor: pointer; color: var(--accent); font-weight: 600; text-decoration: none; }
+  #ppt .meter { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  #ppt .meter i { display: block; height: 100%; }
+  #ppt .sec { margin-top: 18px; }
+  #ppt .sechead { display: flex; align-items: center; gap: 8px; }
+  #ppt .sechead h3 { margin: 0; cursor: pointer; }
+  #ppt .sechead .tog { padding: 0 8px; line-height: 22px; border-radius: 6px; font-size: 13px; }
+  #ppt .sechead .seclinks { margin-left: auto; font-size: 12px; }
+  #ppt .secbody { margin-top: 8px; }
+  #ppt .sec.min .secbody { display: none; }
+  #ppt .sec.min .tog { transform: rotate(-90deg); }
+  #ppt .slahead { margin: 12px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-2); }
+  #ppt .sla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #ppt .slab { border-radius: 10px; padding: 8px 10px; background: var(--surface-2); border-top: 4px solid var(--c); }
+  #ppt .slab.kev { --c: var(--s1); } #ppt .slab.crit { --c: var(--s2); } #ppt .slab.oth { --c: var(--s3); }
+  #ppt .slab .n { font-size: 30px; font-weight: 700; line-height: 1.05; }
+  #ppt .slab .u { font-size: 13px; font-weight: 600; margin-left: 4px; color: var(--ink-2); }
+  #ppt .slab .l { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  #ppt .slab .o { font-size: 11px; margin-top: 2px; color: var(--crit); font-weight: 600; }
+  #ppt .slab .o.ok0 { color: var(--ink-2); font-weight: 400; }
+  #ppt .deadline { margin: 10px 0 2px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12px; }
+  #ppt .deadline.late { background: rgba(220, 60, 61, 0.12); border-left: 4px solid var(--crit); }
+  #ppt .drill { cursor: pointer; transition: box-shadow 0.15s, transform 0.15s; }
+  #ppt .kpi.drill:hover, #ppt .slab.drill:hover { box-shadow: 0 0 0 2px var(--accent); transform: translateY(-1px); }
+  #ppt .glink .lnk { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  #ppt td.num { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  #ppt td.drill:hover { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--accent); }
+  #ppt .stat.drill:hover, #ppt .top.drill:hover { background: var(--surface-2); border-radius: 6px; }
+  #ppt .bar span.drill:hover, #ppt .chart .track span.drill:hover { filter: brightness(1.15); outline: 2px solid var(--accent); }
+  #ppt .sec.flash .secbody { animation: pptflash 1.2s ease; }
+  @keyframes pptflash { 0% { box-shadow: 0 0 0 3px var(--accent); border-radius: 14px; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  #ppt .ok { background: rgba(10, 172, 35, 0.12); border: 1px solid var(--good); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+</style>
+
+<div id="ppt" data-theme="light">
+  <div class="hero">
+    <div>
+      <h2>Patch Priority Tiers <span class="ver">v2.18 (2026-12-22)</span></h2>
+      <div class="tag">Patch cadence, KEV exposure, compliance and required software by system criticality</div>
+    </div>
+    <div>
+      <button id="btnTheme" type="button"></button>
+      <button id="btnCfg" type="button">Configure</button>
+      <button id="btnBl" type="button" class="console-only">Create baseline</button>
+    </div>
+  </div>
+
+  <div id="cfg" class="panel">
+    <h3>Dashboard settings</h3>
+    <p><label>Client setting name: <input id="cfgSetting" size="30"></label>
+      &nbsp; <label><input type="checkbox" id="cfgCve"> Only count patches that have a CVE</label></p>
+    <h4>Tiers</h4>
+    <table id="cfgMap">
+      <thead><tr><th>Setting value</th><th>Label</th><th>KEV days</th><th>Critical days</th><th>Other days</th><th>Track compliance</th><th>Compliance target %</th><th>Require software</th><th>Alert</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p><button id="btnAddRow" type="button">Add tier</button></p>
+    <h4>Compliance checklists</h4>
+    <p class="muted">A checklist site counts toward a framework when its name contains any of the comma-separated text. For a custom checklist, enter your custom site's name.</p>
+    <table id="cfgFw">
+      <thead><tr><th>On</th><th>Framework</th><th>Site name contains</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p><button id="btnAddFw" type="button">Add framework</button></p>
+    <h4>Required software and agents</h4>
+    <p class="muted">Pick any analysis and property. <b>Installed</b> passes when the property has a value. <b>Equals</b> passes when a value matches the text you enter, for example Running. <b>Version at least</b> shows the installed version and fails when it is older than the minimum, or older than the newest version found on your tiered systems when you leave the minimum empty. Checks that share a group pass when any one of them passes, for example CrowdStrike or Defender.</p>
+    <table id="cfgAg">
+      <thead><tr><th>On</th><th>Label</th><th>Analysis</th><th>Property</th><th>Check</th><th>Value or minimum version</th><th>Group</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <datalist id="dlAnalyses"></datalist>
+    <p><button id="btnAddAg" type="button">Add software check</button></p>
+    <p>
+      <button id="btnSave" type="button" class="primary">Save</button>
+      <button id="btnReset" type="button">Reset to defaults</button>
+      <button id="btnExport" type="button">Export settings for all users</button>
+      <button id="btnAlert" type="button">Generate alert report</button>
+    </p>
+    <div id="cfgMsg"></div>
+    <textarea id="cfgOut" class="out" readonly></textarea>
+  </div>
+
+  <div id="bl" class="panel console-only">
+    <h3>Create a baseline from the selected items</h3>
+    <p class="muted">Tick items in the Open items table (or use Select all shown), then create the baseline.</p>
+    <p><label>Baseline name: <input id="blName" size="50"></label></p>
+    <p><label>Custom site: <input id="blSite" size="30" placeholder="Leave empty to pick the site when importing"></label></p>
+    <p><label><input type="checkbox" id="blTarget" checked> Target the baseline only at systems in the selected items' tiers</label></p>
+    <p><button id="btnBlCreate" type="button" class="primary">Create baseline</button> <span id="blCount"></span></p>
+    <div id="blMsg"></div>
+    <textarea id="blOut" class="out" readonly></textarea>
+  </div>
+
+  <div id="drift"></div>
+  <div class="scopebar">
+    <label><b>Computer group:</b> <select id="fltGroup"><option value="">All tiered systems</option></select></label>
+    <span id="scopeNote"></span>
+  </div>
+  <div class="focuspick">
+    <b>CVEs or patches:</b> <input id="focusText" size="34" placeholder="Search CVEs, or type part of a patch name" autocomplete="off">
+    <button type="button" id="btnFocus">Add typed text</button> <button type="button" id="btnFocusClr">Clear all</button>
+    <span id="focusSel"></span>
+    <div id="focusList" class="focuslist"></div>
+  </div>
+  <div id="focusNote"></div>
+  <div class="sec" data-sec="summary">
+    <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Summary</h3><span class="seclinks"><a class="grp" id="secAllMin">Minimize all</a> · <a class="grp" id="secAllMax">Expand all</a></span><span class="secnote muted"></span></div>
+    <div class="secbody">
+  <div class="kpis" id="kpis"></div>
+    </div>
+  </div>
+  <div class="sec" data-sec="tiers">
+    <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Tiers</h3><span class="secnote muted"></span></div>
+    <div class="secbody">
+  <div class="cards" id="cards"></div>
+  <div class="legend">
+    <span><i class="dot c-over"></i>Overdue</span><span><i class="dot c-risk"></i>At risk (compliance or software)</span><span><i class="dot c-soon"></i>Due soon</span>
+    <span><i class="dot c-ok"></i>On track</span><span><i class="dot c-clean"></i>Up to date</span>
+  </div>
+    </div>
+  </div>
+  <div class="sec" data-sec="chart">
+    <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Overdue items by tier</h3><span class="secnote muted"></span></div>
+    <div class="secbody">
+  <div class="panelbox chart">
+    <div class="legend"><span><i class="dot" style="background:var(--s1)"></i>KEV</span><span><i class="dot" style="background:var(--s2)"></i>Critical</span><span><i class="dot" style="background:var(--s3)"></i>Other</span></div>
+    <div id="chart"></div>
+  </div>
+    </div>
+  </div>
+
+  <div class="sec" data-sec="groups">
+    <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Compliance by computer group</h3><span class="secnote muted"></span></div>
+    <div class="secbody">
+  <div class="tablewrap"><table>
+    <thead><tr><th>Computer group</th><th>Tiered systems</th><th>Patches needed</th><th>On patch cadence</th><th>Overdue items</th><th>Overdue or at risk</th><th>Compliance checks</th><th>Avg compliance</th><th>Required software in place</th></tr></thead>
+    <tbody id="grpRows"></tbody>
+  </table></div>
+  <p id="grpMore" class="muted"></p>
+    </div>
+  </div>
+
+  <div class="sec" data-sec="systems">
+    <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Systems</h3><span class="secnote muted"></span></div>
+    <div class="secbody">
+  <div id="sysFilter" style="margin-bottom:8px"></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Tier</th><th>System</th><th>Status</th><th>Overdue</th><th>Due soon</th><th>Open</th><th>Oldest (days)</th><th>Compliance</th><th>Software and agents</th></tr></thead>
+    <tbody id="sysRows"></tbody>
+  </table></div>
+    </div>
+  </div>
+
+  <div class="sec" data-sec="software">
+    <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Required software</h3><span class="secnote muted"></span></div>
+    <div class="secbody">
+  <div class="filters">
+    <label>Show: <select id="swShow"><option value="bad">Missing or out of date</option><option value="">All results</option></select></label>
+    <label>Tier: <select id="swTier"><option value="">All</option></select></label>
+    <label>Software: <select id="swName"><option value="">All</option></select></label>
+    <span id="swNote" class="muted"></span>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Tier</th><th>System</th><th>Software</th><th>Found</th><th>Rule</th><th>Result</th><th>Counts toward</th></tr></thead>
+    <tbody id="swRows"></tbody>
+  </table></div>
+    </div>
+  </div>
+
+  <div class="sec" data-sec="items">
+    <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Open items</h3><span class="secnote muted"></span></div>
+    <div class="secbody">
+  <div class="filters">
+    <input id="fltText" size="28" placeholder="Search fixlet, CVE, system or site"> <button id="btnSearch" type="button" class="primary">Search</button> <button id="btnClear" type="button">Clear</button>
+    <label>Tier: <select id="fltTier"><option value="">All</option></select></label>
+    <label>Status: <select id="fltStatus"><option value="">All</option><option>Overdue</option><option>Due soon</option><option>On track</option><option>Failing</option></select></label>
+    <label>Type: <select id="fltType"><option value="">All patches</option><option value="KEV">KEV</option><option value="PATCH">Patch</option><option value="CRIT">Critical (not KEV)</option><option value="OTHER">Other (not KEV, not critical)</option><option value="CHECK">Compliance checks (failing)</option></select></label>
+    <label>Restart: <select id="fltRestart"><option value="">All</option><option value="Required">Required</option><option value="May require">May require</option><option value="ANY">Required or may require</option><option value="No">No restart</option></select></label>
+    <label>System: <select id="fltSys"><option value="">All</option></select></label>
+    <span class="pick-only selbar"><button id="btnSelOver" type="button">Select all shown</button> <button id="btnSelNone" type="button">Clear selection</button>
+      <span id="selCount" class="muted"></span>
+      <button id="btnBl2" type="button" class="console-only">Create baseline from selected</button>
+      <button id="btnAct" type="button" class="primary">Deploy selected</button></span>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th class="pick-only">Pick</th><th>Tier</th><th>System</th><th>Status</th><th>Type</th><th>Restart</th><th>Severity</th><th>Fixlet</th><th>CVE</th><th>Days relevant</th><th>Target days</th><th>Site</th><th>Fixlet ID</th></tr></thead>
+    <tbody id="itemRows"></tbody>
+  </table></div>
+  <p id="itemMore" class="muted"></p>
+    </div>
+  </div>
+  <div id="actMsg"></div>
+  <div id="dep" class="panel">
+    <h3>Deploy the selected Fixlets</h3>
+    <p class="muted">Creates one deployment (a Multiple Action Group) in BigFix, the same way the Fixlets Explorer Deploy wizard does. Each Fixlet only runs where it is relevant.</p>
+    <p><label>Deployment name: <input id="depName" size="60"></label></p>
+    <table class="sched">
+      <tr><td><b>Start</b></td><td>
+        <label><input type="radio" name="depStartMode" value="now" checked> Now</label>
+        <label><input type="radio" name="depStartMode" value="at"> At</label>
+        <input type="datetime-local" id="depStartAt"></td></tr>
+      <tr><td><b>End</b></td><td>
+        <label><input type="radio" name="depEndMode" value="after" checked> After</label>
+        <select id="depEnd"><option value="24">1 day</option><option value="48" selected>2 days</option><option value="72">3 days</option><option value="168">7 days</option><option value="336">14 days</option><option value="720">30 days</option></select>
+        <span class="muted">from the start</span>
+        <label><input type="radio" name="depEndMode" value="at"> At</label>
+        <input type="datetime-local" id="depEndAt">
+        <label><input type="radio" name="depEndMode" value="never"> No end</label></td></tr>
+      <tr><td style="vertical-align:top"><b>Targets</b></td><td>
+        <label><input type="checkbox" id="tgSel" checked> Systems with the selected items</label><br>
+        <label><input type="checkbox" id="tgTier"> Every system in tier:</label> <span id="tgTiers"></span><br>
+        <label><input type="checkbox" id="tgGroup"> Computer group:</label> <select id="tgGroupSel"><option value="">Loading groups...</option></select><br>
+        <label><input type="checkbox" id="tgPick"> These systems:</label> <input id="tgSearch" size="24" placeholder="Search computers">
+        <div id="tgList" style="max-height:160px;overflow:auto;margin:6px 0 0 22px"></div>
+      </td></tr>
+      <tr><td><b>Time zone</b></td><td><label><input type="checkbox" id="depUtc"> Times are UTC</label> <span class="muted">Otherwise each system's local time.</span></td></tr>
+    </table>
+    <div id="depSummary"></div>
+    <p><button id="btnDepReview" type="button">Review</button> <button id="btnDepGo" type="button" class="primary" style="display:none">Deploy now</button> <button id="btnDepCancel" type="button">Cancel</button></p>
+    <div id="depMsg"></div>
+  </div>
+</div>
+
+<!-- Shared settings: paste the output of "Export settings for all users" between the tags -->
+<script id="sharedConfig" type="application/json"></script>
+<textarea id="dataSystems" style="display:none"><?Relevance concatenation "^^" of ((id of it as string) & "~~" & name of it & "~~" & (concatenation ";" of values of results (it, bes properties whose (name of it = "Patch Priority Tiers"))) & "~~" & (concatenation "@@" of (name of item 1 of it & "|" & (number of results (item 0 of it, fixlets whose (fixlet flag of it) of item 1 of it) whose (relevant flag of it) as string) & "|" & (number of fixlets whose (fixlet flag of it) of item 1 of it as string)) of (it, bes sites whose (custom site flag of it or name of it as lowercase contains "checklist" or name of it as lowercase contains "stig" or name of it as lowercase contains "nist" or name of it as lowercase contains "scap")) whose (set of subscribed computers of item 1 of it contains item 0 of it))) of bes computers whose (exists values of results (it, bes properties whose (name of it = "Patch Priority Tiers"))) ?></textarea>
+<textarea id="dataItems" style="display:none"><?Relevance concatenation "^^" of ((id of item 0 of it as string) & "~~" & (if name of site of item 1 of it starts with "Known Exploited" then "KEV" else "PATCH") & "~~" & name of item 1 of it & "~~" & (source severity of item 1 of it | "Unspecified") & "~~" & (cve id list of item 1 of it | "") & "~~" & name of site of item 1 of it & "~~" & (id of site of item 1 of it as string) & "~~" & (id of item 1 of it as string) & "~~" & ((((now - first became relevant of result (item 0 of it, item 1 of it)) / day) as string) | "0") & "~~" & (content id of default action of item 1 of it | "Action1") & "~~" & ((if exists (actions of item 1 of it) whose ((script of it as lowercase contains "action requires restart") | false) then "Required" else if exists (actions of item 1 of it) whose ((script of it as lowercase contains "action may require restart") | false) then "May require" else if exists actions of item 1 of it then "No" else "No action") | "Unknown")) of (it, (relevant fixlets of it) whose (fixlet flag of it and not (name of it as lowercase contains "superseded") and ((name of site of it starts with "Known Exploited Vulnerabilities Content Pack for" and (cve id list of it | "") != "") or name of site of it starts with "Patches for" or name of site of it starts with "Updates for"))) of bes computers whose (exists values of results (it, bes properties whose (name of it = "Patch Priority Tiers"))) ?></textarea>
+<textarea id="dataRemediated" style="display:none"><?Relevance concatenation "^^" of (id of computer of item 0 of it as string & "~~" & item 1 of it & "~~" & item 2 of it & "~~" & item 3 of it) of (((results of it) whose (remediated flag of it)), (if (cve id list of it | "") != "" then "C" else "N"), name of it, (cve id list of it | "")) of fixlets whose (fixlet flag of it and not (name of it as lowercase contains "superseded") and ((name of site of it starts with "Known Exploited Vulnerabilities Content Pack for" and (cve id list of it | "") != "") or name of site of it starts with "Patches for" or name of site of it starts with "Updates for")) of bes sites whose (name of it starts with "Known Exploited Vulnerabilities Content Pack for" or name of it starts with "Patches for" or name of it starts with "Updates for") ?></textarea>
+<textarea id="dataChecks" style="display:none"><?Relevance concatenation "^^" of ((id of it as string) & "~~" & "Patch Priority Tiers - CrowdStrike Falcon::Patch Priority Tiers|" & (concatenation ";;" of values of results (it, bes properties whose (name of it = "Patch Priority Tiers - CrowdStrike Falcon" and (name of source analysis of it | "") = "Patch Priority Tiers"))) & "@@" & "Patch Priority Tiers - Microsoft Defender::Patch Priority Tiers|" & (concatenation ";;" of values of results (it, bes properties whose (name of it = "Patch Priority Tiers - Microsoft Defender" and (name of source analysis of it | "") = "Patch Priority Tiers")))) of bes computers whose (exists values of results (it, bes properties whose (name of it = "Patch Priority Tiers"))) ?></textarea>
+<textarea id="dataProps" style="display:none"><?Relevance concatenation "^^" of unique values of (((name of source analysis of it | "(Global properties)") & "~~" & name of it) of bes properties whose (not exists source analysis of it or exists activations whose (active flag of it) of source analysis of it)) ?></textarea>
+<textarea id="dataGroups" style="display:none"><?Relevance concatenation "^^" of (id of it as string & "~~" & name of it & "~~" & concatenation ";" of (id of it as string) of members of it) of bes computer groups whose (exists members of it) ?></textarea>
+<script type="text/javascript">
+(function () {
+  var REL = {
+  "Systems": "concatenation \"^^\" of ((id of it as string) & \"~~\" & name of it & \"~~\" & (concatenation \";\" of values of results (it, bes properties whose (name of it = \"Patch Priority Tiers\"))) & \"~~\" & (concatenation \"@@\" of (name of item 1 of it & \"|\" & (number of results (item 0 of it, fixlets whose (fixlet flag of it) of item 1 of it) whose (relevant flag of it) as string) & \"|\" & (number of fixlets whose (fixlet flag of it) of item 1 of it as string)) of (it, bes sites whose (custom site flag of it or name of it as lowercase contains \"checklist\" or name of it as lowercase contains \"stig\" or name of it as lowercase contains \"nist\" or name of it as lowercase contains \"scap\")) whose (set of subscribed computers of item 1 of it contains item 0 of it))) of bes computers whose (exists values of results (it, bes properties whose (name of it = \"Patch Priority Tiers\")))",
+  "Items": "concatenation \"^^\" of ((id of item 0 of it as string) & \"~~\" & (if name of site of item 1 of it starts with \"Known Exploited\" then \"KEV\" else \"PATCH\") & \"~~\" & name of item 1 of it & \"~~\" & (source severity of item 1 of it | \"Unspecified\") & \"~~\" & (cve id list of item 1 of it | \"\") & \"~~\" & name of site of item 1 of it & \"~~\" & (id of site of item 1 of it as string) & \"~~\" & (id of item 1 of it as string) & \"~~\" & ((((now - first became relevant of result (item 0 of it, item 1 of it)) / day) as string) | \"0\") & \"~~\" & (content id of default action of item 1 of it | \"Action1\") & \"~~\" & ((if exists (actions of item 1 of it) whose ((script of it as lowercase contains \"action requires restart\") | false) then \"Required\" else if exists (actions of item 1 of it) whose ((script of it as lowercase contains \"action may require restart\") | false) then \"May require\" else if exists actions of item 1 of it then \"No\" else \"No action\") | \"Unknown\")) of (it, (relevant fixlets of it) whose (fixlet flag of it and not (name of it as lowercase contains \"superseded\") and ((name of site of it starts with \"Known Exploited Vulnerabilities Content Pack for\" and (cve id list of it | \"\") != \"\") or name of site of it starts with \"Patches for\" or name of site of it starts with \"Updates for\"))) of bes computers whose (exists values of results (it, bes properties whose (name of it = \"Patch Priority Tiers\")))",
+  "Remediated": "concatenation \"^^\" of (id of computer of item 0 of it as string & \"~~\" & item 1 of it & \"~~\" & item 2 of it & \"~~\" & item 3 of it) of (((results of it) whose (remediated flag of it)), (if (cve id list of it | \"\") != \"\" then \"C\" else \"N\"), name of it, (cve id list of it | \"\")) of fixlets whose (fixlet flag of it and not (name of it as lowercase contains \"superseded\") and ((name of site of it starts with \"Known Exploited Vulnerabilities Content Pack for\" and (cve id list of it | \"\") != \"\") or name of site of it starts with \"Patches for\" or name of site of it starts with \"Updates for\")) of bes sites whose (name of it starts with \"Known Exploited Vulnerabilities Content Pack for\" or name of it starts with \"Patches for\" or name of it starts with \"Updates for\")",
+  "Checks": "concatenation \"^^\" of ((id of it as string) & \"~~\" & \"Patch Priority Tiers - CrowdStrike Falcon::Patch Priority Tiers|\" & (concatenation \";;\" of values of results (it, bes properties whose (name of it = \"Patch Priority Tiers - CrowdStrike Falcon\" and (name of source analysis of it | \"\") = \"Patch Priority Tiers\"))) & \"@@\" & \"Patch Priority Tiers - Microsoft Defender::Patch Priority Tiers|\" & (concatenation \";;\" of values of results (it, bes properties whose (name of it = \"Patch Priority Tiers - Microsoft Defender\" and (name of source analysis of it | \"\") = \"Patch Priority Tiers\")))) of bes computers whose (exists values of results (it, bes properties whose (name of it = \"Patch Priority Tiers\")))",
+  "Props": "concatenation \"^^\" of unique values of (((name of source analysis of it | \"(Global properties)\") & \"~~\" & name of it) of bes properties whose (not exists source analysis of it or exists activations whose (active flag of it) of source analysis of it))",
+  "Groups": "concatenation \"^^\" of (id of it as string & \"~~\" & name of it & \"~~\" & concatenation \";\" of (id of it as string) of members of it) of bes computer groups whose (exists members of it)",
+  "scope": "fixlet flag of it and not (name of it as lowercase contains \"superseded\") and ((name of site of it starts with \"Known Exploited Vulnerabilities Content Pack for\" and (cve id list of it | \"\") != \"\") or name of site of it starts with \"Patches for\" or name of site of it starts with \"Updates for\")"
+};
+  var STORAGE_KEY = 'patchPriorityTiersConfig';
+  var THEME_KEY = 'patchPriorityTiersTheme';
+  var GLOBAL = '(Global properties)';
+  var DEFAULTS = {
+    settingName: '_Custom_PatchTier',
+    tiers: [
+      { value: 'Tier1-Critical',    label: 'Tier 1', kev: 2,  critical: 7,  other: 7,  comp: true,  compTarget: 95, agents: true,  alert: true },
+      { value: 'Tier2-Recoverable', label: 'Tier 2', kev: 7,  critical: 14, other: 30, comp: false, compTarget: 90, agents: true,  alert: false },
+      { value: 'Tier3-Standard',    label: 'Tier 3', kev: 30, critical: 30, other: 30, comp: false, compTarget: 90, agents: false, alert: false }
+    ],
+    frameworks: [
+      { on: true,  label: 'CIS',       match: 'CIS Checklist' },
+      { on: true,  label: 'DISA STIG', match: 'STIG Checklist, DISA STIG' },
+      { on: true,  label: 'NIST',      match: 'NIST' },
+      { on: false, label: 'Custom',    match: '' }
+    ],
+    checks: [
+      { on: true, label: 'CrowdStrike Falcon', analysis: 'Patch Priority Tiers', prop: 'Patch Priority Tiers - CrowdStrike Falcon', type: 'equals', value: 'Running', group: 'EDR' },
+      { on: true, label: 'Microsoft Defender', analysis: 'Patch Priority Tiers', prop: 'Patch Priority Tiers - Microsoft Defender', type: 'equals', value: 'Running', group: 'EDR' }
+    ],
+    cveOnly: true
+  };
+  var PAGE = 300;
+  var STATUS_ORDER = { 'Overdue': 0, 'Failing': 1, 'At risk': 1, 'Due soon': 2, 'On track': 3, 'Up to date': 4 };
+  var STATUS_CLASS = { 'Overdue': 'c-over', 'Failing': 'c-risk', 'At risk': 'c-risk', 'Due soon': 'c-soon', 'On track': 'c-ok', 'Up to date': 'c-clean' };
+  var STATUS_ICON = { 'Overdue': '\u2716', 'Failing': '\u26A0', 'At risk': '\u26A0', 'Due soon': '\u25F7', 'On track': '\u25CF', 'Up to date': '\u2714' };
+  var END = ']]' + '>';
+  var inConsole = typeof window.EvaluateRelevance === 'function';
+  var data = null, selected = {}, query = '', showAll = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function trim(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
+  function num(v, d) { var n = parseFloat(v); return isNaN(n) ? d : n; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function isValid(c) { return c && typeof c.settingName === 'string' && c.settingName && c.tiers && c.tiers.length !== undefined; }
+  function patterns(match) { return String(match || '').split(',').map(function (p) { return trim(p).toLowerCase(); }).filter(function (p) { return p; }); }
+
+  // ---------- settings ----------
+  // Fills in anything an older saved configuration is missing (it had CIS-only settings).
+  function normalize(c) {
+    c.tiers.forEach(function (t) {
+      if (t.comp === undefined) t.comp = !!t.cis;
+      if (t.compTarget === undefined) t.compTarget = t.cisTarget !== undefined ? t.cisTarget : 90;
+      if (t.agents === undefined) t.agents = !!t.comp;
+      delete t.cis; delete t.cisTarget;
+    });
+    if (!c.frameworks) c.frameworks = clone(DEFAULTS.frameworks);
+    if (!c.checks) {
+      // Older versions had "agents" named by property only, all in the Patch Priority Tiers analysis.
+      c.checks = c.agents ? c.agents.map(function (a) {
+        return { on: a.on, label: a.label, analysis: 'Patch Priority Tiers', prop: a.prop, type: 'equals', value: a.pass || 'Running', group: c.agentRule === 'all' ? '' : 'EDR' };
+      }) : clone(DEFAULTS.checks);
+    }
+    delete c.agents; delete c.agentRule;
+    if (c.cveOnly === undefined) c.cveOnly = true;
+    return c;
+  }
+  function loadConfig() {
+    try { var s = window.localStorage.getItem(STORAGE_KEY); if (s) { s = JSON.parse(s); if (isValid(s)) return normalize(s); } } catch (e) { /* blocked or bad JSON */ }
+    try { var sh = trim($('sharedConfig').text); if (sh) { sh = JSON.parse(sh); if (isValid(sh)) return normalize(sh); } } catch (e) { /* bad JSON */ }
+    return clone(DEFAULTS);
+  }
+  function saveConfig(c) { try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); return true; } catch (e) { return false; } }
+  function clearSaved() { try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ } }
+
+  // ---------- theme ----------
+  function loadTheme() {
+    try { var t = window.localStorage.getItem(THEME_KEY); if (t === 'dark' || t === 'light') return t; } catch (e) { /* blocked */ }
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  function applyTheme(t) {
+    $('ppt').setAttribute('data-theme', t);
+    $('btnTheme').innerHTML = t === 'dark' ? '\u2600 Light mode' : '\u263E Dark mode';
+  }
+
+  // ---------- data ----------
+  function evalRel(rel) {
+    var r = window.EvaluateRelevance(rel);
+    if (r && typeof r === 'object' && r.length !== undefined) r = r.join('^^');
+    return String(r || '');
+  }
+  function readBlock(name) {
+    var el = $('data' + name);
+    var raw = el ? trim(el.value) : '';
+    if ((!raw || raw.indexOf('<' + '?') === 0) && inConsole) raw = trim(evalRel(REL[name]));
+    if (!raw) return [];
+    return raw.split('^^').map(function (r) { return r.split('~~'); });
+  }
+  function tagValue(tags, setting) {
+    var parts = String(tags || '').split(';'), p = setting.toLowerCase() + '=';
+    for (var i = 0; i < parts.length; i++) if (parts[i].toLowerCase().indexOf(p) === 0) return parts[i].substring(p.length);
+    return null;
+  }
+  function tierFor(cfg, value) {
+    for (var i = 0; i < cfg.tiers.length; i++) if (cfg.tiers[i].value.toLowerCase() === String(value).toLowerCase()) return cfg.tiers[i];
+    return null;
+  }
+  function targetDays(tier, type, severity) {
+    if (type === 'KEV') return num(tier.kev, 30);
+    if (String(severity).toLowerCase() === 'critical') return num(tier.critical, 30);
+    return num(tier.other, 30);
+  }
+  function itemStatus(age, target) {
+    if (age > target) return 'Overdue';
+    if (age >= target * 0.75) return 'Due soon';
+    return 'On track';
+  }
+  function parseChecklists(raw) {
+    return String(raw || '').split('@@').filter(function (x) { return x; }).map(function (x) {
+      var p = x.split('|');
+      return { site: p[0], fail: num(p[1], 0), total: num(p[2], 0) };
+    });
+  }
+  function checkKey(c) { return c.prop + '::' + c.analysis; }
+  // Checks block rows: id ~~ key|v1;;v2 @@ key|...  (keep in step with checks_rel in build.py)
+  function readChecks(cfg) {
+    var rows = [];
+    var el = $('dataChecks'), raw = el ? trim(el.value) : '';
+    if (inConsole) raw = trim(evalRel(checksRel(cfg.checks)));
+    else if (raw.indexOf('<' + '?') === 0) raw = '';
+    var map = {}, keys = {};
+    if (raw) raw.split('^^').forEach(function (r) {
+      var i = r.indexOf('~~');
+      if (i < 0) return;
+      var m = {};
+      r.substring(i + 2).split('@@').forEach(function (x) {
+        var j = x.indexOf('|');
+        if (j < 0) return;
+        var k = x.substring(0, j);
+        keys[k] = true;
+        m[k] = x.substring(j + 1).split(';;').map(trim).filter(function (v) { return v; });
+      });
+      map[r.substring(0, i)] = m;
+    });
+    return { map: map, keys: keys };
+  }
+  function versionOf(values) {
+    var best = null;
+    values.forEach(function (v) {
+      var m = String(v).match(/\d+(?:\.\d+)+/g) || String(v).match(/\d+/g);
+      if (m) { var x = m[m.length - 1]; if (!best || cmpVer(x, best) > 0) best = x; }
+    });
+    return best;
+  }
+  function cmpVer(a, b) {
+    var x = String(a).split('.'), y = String(b).split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) {
+      var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0);
+      if (d) return d > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+  var NOT_INSTALLED = /^(not installed|none|<none>|n\/a|false|no|0|missing)$/i;
+  function frameworkScores(cfg, lists) {
+    var out = [];
+    cfg.frameworks.forEach(function (f) {
+      var pats = patterns(f.match);
+      if (!f.on || !pats.length) return;
+      var fail = 0, total = 0, sites = [];
+      lists.forEach(function (l) {
+        var n = l.site.toLowerCase();
+        if (pats.some(function (p) { return n.indexOf(p) >= 0; })) { fail += l.fail; total += l.total; sites.push(l.site); }
+      });
+      if (total > 0) out.push({ label: f.label, fail: fail, total: total, pct: Math.round(100 * (1 - fail / total)), sites: sites });
+    });
+    return out;
+  }
+  function checkResults(cfg, values, newest) {
+    return cfg.checks.filter(function (c) { return c.on && trim(c.prop); }).map(function (c) {
+      var vals = values[checkKey(c)] || [];
+      var r = { label: c.label || c.prop, group: trim(c.group), ok: false, text: '', detail: '', prop: c.prop, analysis: c.analysis, rule: '' };
+      if (c.type === 'version') {
+        var v = versionOf(vals), min = trim(c.value) || newest[checkKey(c)] || '';
+        r.rule = 'Version at least ' + (min || '(none found)') + (trim(c.value) ? '' : ' (newest found)');
+        r.text = v || 'Missing';
+        r.ok = !!v && (!min || cmpVer(v, min) >= 0);
+        r.detail = v ? (r.ok ? 'Version ' + v + (min ? ' (minimum ' + min + ')' : '') : 'Out of date: ' + v + ' is older than ' + min) : 'Not installed';
+      } else if (c.type === 'installed') {
+        r.rule = 'Installed';
+        var inst = vals.filter(function (v) { return !NOT_INSTALLED.test(v); });
+        r.ok = inst.length > 0; r.text = r.ok ? 'Installed' : 'Missing'; r.detail = inst.join(', ') || 'Not installed';
+      } else {
+        r.rule = 'Equals ' + trim(c.value);
+        r.ok = vals.some(function (v) { return v.toLowerCase() === trim(c.value).toLowerCase(); });
+        r.text = vals.join(', ') || 'Not reported'; r.detail = r.text;
+      }
+      return r;
+    });
+  }
+  // Checks without a group must each pass; checks that share a group pass when any one of them passes.
+  function softwareGaps(results) {
+    var groups = {}, gaps = [];
+    results.forEach(function (r) {
+      if (!r.group) { if (!r.ok) gaps.push(r.label); return; }
+      groups[r.group] = groups[r.group] || { ok: false, labels: [] };
+      groups[r.group].ok = groups[r.group].ok || r.ok; groups[r.group].labels.push(r.label);
+    });
+    Object.keys(groups).forEach(function (g) { if (!groups[g].ok) gaps.push(g + ' (' + groups[g].labels.join(' or ') + ')'); });
+    return gaps;
+  }
+
+  // ---------- CVE or patch tracking ----------
+  // Narrows the whole report to one CVE or patch: who still needs it, who has fixed it, by tier and group.
+  // focus = the selected CVEs or patch-name text; a patch matches if it matches any of them.
+  var focus = '', focusTerms = [], CVE_INDEX = {};
+  function cveList(v) { return String(v || '').toUpperCase().split(/[,;\s]+/).filter(function (c) { return /^CVE-\d{4}-\d+$/.test(c); }); }
+  function focusMatch(i) {
+    var cves = cveList(i.cve), name = String(i.fixlet).toLowerCase();
+    return focusTerms.some(function (t) {
+      if (/^CVE-\d{4}-\d+$/i.test(t)) return cves.indexOf(t.toUpperCase()) >= 0;
+      t = t.toLowerCase(); return name.indexOf(t) >= 0 || String(i.cve).toLowerCase().indexOf(t) >= 0;
+    });
+  }
+  function indexCves(i, kind) {
+    cveList(i.cve).forEach(function (c) {
+      var e = CVE_INDEX[c] || (CVE_INDEX[c] = { open: {}, fixed: {} });
+      e[kind][i.sys.id] = true;
+    });
+  }
+  function setTerms(list) {
+    var seen = {};
+    focusTerms = list.map(trim).filter(function (t) { var k = t.toLowerCase(); if (!t || seen[k]) return false; seen[k] = true; return true; });
+    focus = focusTerms.join(', ');
+    render();
+  }
+  function setFocus(v) { setTerms(v ? focusTerms.concat([/^CVE-/i.test(trim(v)) ? trim(v).toUpperCase() : v]) : []); $('focusText').value = ''; fillFocusList(); }
+  function toggleTerm(t, on) { setTerms(on ? focusTerms.concat([t]) : focusTerms.filter(function (x) { return x.toLowerCase() !== t.toLowerCase(); })); fillFocusList(); }
+  function fillFocusList() {
+    $('focusSel').innerHTML = focusTerms.map(function (t) {
+      return '<span class="fsel"><input type="checkbox" checked data-term="' + esc(t) + '"> ' + esc(t) + '</span>';
+    }).join('');
+    var q = trim($('focusText').value).toLowerCase(), box = $('focusList');
+    if (q.length < 2) { box.classList.remove('open'); box.innerHTML = ''; return; }
+    var hits = Object.keys(CVE_INDEX).filter(function (c) { return c.toLowerCase().indexOf(q) >= 0; });
+    hits.sort(function (a, b) { return Object.keys(CVE_INDEX[b].open).length - Object.keys(CVE_INDEX[a].open).length || (a < b ? 1 : -1); });
+    var shown = hits.slice(0, 150);
+    box.innerHTML = (shown.length ? shown.map(function (c) {
+      var e = CVE_INDEX[c], o = Object.keys(e.open).length, f = Object.keys(e.fixed).filter(function (id) { return !e.open[id]; }).length;
+      var on = focusTerms.some(function (t) { return t.toUpperCase() === c; });
+      return '<label><input type="checkbox" data-term="' + esc(c) + '"' + (on ? ' checked' : '') + '> ' + esc(c) +
+        '<span class="cnt">' + (o ? '<b style="color:var(--crit)">' + o + ' exposed</b>' : '0 exposed') + ' \u00B7 ' + f + ' fixed</span></label>';
+    }).join('') : '<div class="muted">No CVE in your data matches. Click <b>Add typed text</b> to match patch names instead.</div>') +
+      (hits.length > shown.length ? '<div class="muted">' + (hits.length - shown.length) + ' more. Keep typing to narrow the list.</div>' : '');
+    box.classList.add('open');
+  }
+  function focusSummary(all) {
+    if (!focusTerms.length) return '';
+    var sys = all.systems, still = sys.filter(function (s) { return s.items.length; }), done = sys.length - still.length;
+    var pct = sys.length ? Math.floor(100 * done / sys.length) : null;
+    var fixedN = all.fixedList.length, openN = all.items.length;
+    if (!sys.length) return '<div class="focusbox"><b>' + esc(focus) + '</b>: no tiered system needs or has installed a matching patch. Check the spelling, or turn off <b>CVE only</b> in Configure to include patches without a CVE.</div>';
+    var tiers = loadConfig().tiers.map(function (t) {
+      var ts = sys.filter(function (s) { return s.tier.value === t.value; });
+      if (!ts.length) return '';
+      var left = ts.filter(function (s) { return s.items.length; }).length;
+      var od = all.items.filter(function (i) { return i.sys.tier.value === t.value && i.status === 'Overdue'; }).length;
+      return '<span class="fchip drill" title="Click to see this tier\'s open items for what you are tracking"' + drill({ to: 'items', tier: t.value }) + '><b>' + esc(t.label) + '</b> ' + (ts.length - left) + ' of ' + ts.length + ' fixed' +
+        (left ? ' \u00B7 <span class="bad">' + left + ' still exposed</span>' : ' \u2714') +
+        (od ? ' \u00B7 <span class="bad drill" title="Click to see only the past-deadline items"' + drill({ to: 'items', tier: t.value, status: 'Overdue' }) + '>' + od + ' past deadline</span>' : '') + '</span>';
+    }).join('');
+    return '<div class="focusbox"><div class="fhead"><b>Tracking ' + esc(focus) + '</b> \u00B7 <span class="big">' + pct + '%</span> of affected systems remediated</div>' +
+      '<div><a class="grp"' + drill({ to: 'systems', issue: 'exposed' }) + '><b>' + still.length + '</b> system(s) still exposed</a> \u00B7 ' + done + ' fully patched \u00B7 ' +
+      '<a class="grp"' + drill({ to: 'items' }) + '>' + openN + ' patch install(s) still needed</a> \u00B7 ' + fixedN + ' install(s) done</div><div class="fchips">' + tiers + '</div>' +
+      '<div class="muted" style="font-size:11px">Affected = a matching patch is needed now, or BigFix saw it needed and then fixed. Systems that never needed it are left out of every section while tracking.</div></div>';
+  }
+
+  function build(cfg) {
+    CVE_INDEX = {};
+    var systems = {}, unmapped = [], tagged = 0;
+    var ck = readChecks(cfg), newest = {};
+    cfg.checks.forEach(function (c) {
+      if (c.type !== 'version' || trim(c.value)) return;
+      Object.keys(ck.map).forEach(function (id) {
+        var v = versionOf(ck.map[id][checkKey(c)] || []);
+        if (v && (!newest[checkKey(c)] || cmpVer(v, newest[checkKey(c)]) > 0)) newest[checkKey(c)] = v;
+      });
+    });
+    readBlock('Systems').forEach(function (r) {
+      if (r.length < 3) return;
+      var value = tagValue(r[2], cfg.settingName);
+      if (value === null) return;
+      tagged++;
+      var tier = tierFor(cfg, value);
+      if (!tier) { unmapped.push(r[1] + ' (' + value + ')'); return; }
+      systems[r[0]] = { id: r[0], name: r[1], tier: tier, value: value, items: [],
+        fw: frameworkScores(cfg, parseChecklists(r[3])), soft: checkResults(cfg, ck.map[r[0]] || {}, newest) };
+    });
+    var items = [];
+    readBlock('Items').forEach(function (r) {
+      if (r.length < 9) return;
+      var s = systems[r[0]];
+      if (!s) return;
+      if (cfg.cveOnly && !trim(r[4])) return;
+      var age = Math.floor(num(r[8], 0)), target = targetDays(s.tier, r[1], r[3]);
+      var it = { key: r[0] + '|' + r[6] + '|' + r[7], sys: s, type: r[1], fixlet: r[2], severity: r[3], cve: r[4],
+                 site: r[5], siteId: r[6], fixletId: r[7], actionId: r[9] || 'Action1', restart: r[10] || 'Unknown', age: age, target: target, status: itemStatus(age, target) };
+      indexCves(it, 'open');
+      if (focus && !focusMatch(it)) return;
+      s.items.push(it); items.push(it);
+    });
+    // Patches BigFix saw needed and then fixed on each system
+    var remEl = $('dataRemediated'), remRaw = remEl ? trim(remEl.value) : '';
+    if ((!remRaw || remRaw.indexOf('<' + '?') === 0) && inConsole) remRaw = trim(evalRel(REL.Remediated));
+    if (remRaw.indexOf('<' + '?') === 0) remRaw = '';
+    var fixedList = [];
+    if (remRaw) remRaw.split('^^').forEach(function (x) {
+      var p = x.split('~~'), s = systems[p[0]];
+      if (!s || (cfg.cveOnly && p[1] !== 'C')) return;
+      var f = { sys: s, fixlet: p[2] || '', cve: p[3] || '' };
+      indexCves(f, 'fixed');
+      if (focus && !focusMatch(f)) return;
+      s.fixed = (s.fixed || 0) + 1; fixedList.push(f);
+    });
+    var list = Object.keys(systems).map(function (k) { return systems[k]; });
+    if (focus) list = list.filter(function (s) { return s.items.length || s.fixed; });
+    list.forEach(function (s) {
+      s.fixed = s.fixed || 0;
+      s.overdue = s.items.filter(function (i) { return i.status === 'Overdue'; }).length;
+      s.soon = s.items.filter(function (i) { return i.status === 'Due soon'; }).length;
+      s.oldest = s.items.reduce(function (m, i) { return Math.max(m, i.age); }, 0);
+      s.fw.forEach(function (f) { f.below = s.tier.comp && f.pct < num(s.tier.compTarget, 0); });
+      s.compBelow = s.fw.some(function (f) { return f.below; });
+      s.gaps = softwareGaps(s.soft);
+      s.agentGap = !!s.tier.agents && s.gaps.length > 0;
+      s.status = s.overdue ? 'Overdue' : (s.compBelow || s.agentGap) ? 'At risk' : s.soon ? 'Due soon' : s.items.length ? 'On track' : 'Up to date';
+    });
+    var missingKeys = tagged ? cfg.checks.filter(function (c) { return c.on && trim(c.prop) && !ck.keys[checkKey(c)]; }).map(function (c) { return c.label || c.prop; }) : [];
+    return { systems: list, items: items, fixedList: fixedList, unmapped: unmapped, tagged: tagged, missingChecks: missingKeys };
+  }
+
+  // ---------- render ----------
+  function pill(status) { return '<span class="pill ' + STATUS_CLASS[status] + '">' + STATUS_ICON[status] + ' ' + esc(status) + '</span>'; }
+  function overdueByType(items) {
+    var c = { KEV: 0, Critical: 0, Other: 0 };
+    items.forEach(function (i) {
+      if (i.status !== 'Overdue') return;
+      if (i.type === 'KEV') c.KEV++; else if (String(i.severity).toLowerCase() === 'critical') c.Critical++; else c.Other++;
+    });
+    return c;
+  }
+  function ring(pct, label) {
+    var r = 30, len = 2 * Math.PI * r, v = pct === null ? 0 : Math.max(0, Math.min(100, pct));
+    var col = pct === null ? 'var(--line)' : v >= 90 ? 'var(--good)' : v >= 70 ? 'var(--warn)' : 'var(--crit)';
+    return '<svg class="ring" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="' + esc(label) + '"><title>' + esc(label) + '</title>' +
+      '<circle cx="40" cy="40" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="8"/>' +
+      (v > 0 ? '<circle cx="40" cy="40" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" transform="rotate(-90 40 40)" stroke-dasharray="' +
+      (len * v / 100).toFixed(1) + ' ' + len.toFixed(1) + '"/>' : '') +
+      '<text x="40" y="45" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">' + (pct === null ? '-' : v + '%') + '</text></svg>';
+  }
+  function avgCompliance(sys) {
+    var vals = [];
+    sys.forEach(function (s) { s.fw.forEach(function (f) { vals.push(f.pct); }); });
+    return vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : null;
+  }
+
+  function renderKpis(cfg) {
+    var sys = data.systems, ob = overdueByType(data.items);
+    var overdueItems = ob.KEV + ob.Critical + ob.Other;
+    var atRisk = sys.filter(function (s) { return s.status === 'Overdue' || s.status === 'At risk'; }).length;
+    var tracked = sys.filter(function (s) { return s.tier.comp; });
+    var comp = avgCompliance(tracked);
+    var needAgents = sys.filter(function (s) { return s.tier.agents && s.soft.length; });
+    var covered = needAgents.filter(function (s) { return !s.agentGap; }).length;
+    var k = [
+      { v: sys.length, l: 'Tiered systems', c: 'var(--accent)', d: { to: 'systems' } },
+      { v: overdueItems, l: 'Overdue items (' + ob.KEV + ' KEV)', c: overdueItems ? 'var(--crit)' : 'var(--good)', d: { to: 'items', status: 'Overdue' } },
+      { v: atRisk, l: 'Systems overdue or at risk', c: atRisk ? 'var(--serious)' : 'var(--good)', d: { to: 'systems', status: ['Overdue', 'At risk'] } },
+      { v: comp === null ? '-' : comp + '%', l: 'Avg compliance (tracked tiers)', c: comp === null ? 'var(--line)' : comp >= 90 ? 'var(--good)' : 'var(--serious)', d: { to: 'systems', issue: 'comp' } },
+      { v: needAgents.length ? Math.round(100 * covered / needAgents.length) + '%' : '-', l: 'Required software in place (' + covered + ' of ' + needAgents.length + ')',
+        c: !needAgents.length ? 'var(--line)' : covered === needAgents.length ? 'var(--good)' : 'var(--crit)', d: { to: 'software' } }
+    ];
+    $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi drill" title="Click to see these" style="--k:' + x.c + '"' + drill(x.d) + '><div class="v">' + esc(x.v) + '</div><div class="l">' + esc(x.l) + '</div></div>'; }).join('');
+  }
+
+  // ---------- drill-down ----------
+  // Any element with data-drill opens the Systems or Open items section filtered to what was clicked.
+  function drill(o) { return ' data-drill="' + esc(JSON.stringify(o)) + '"'; }
+  var sysFilter = null;
+  function reveal(key) {
+    if (typeof secMin === 'object' && secMin[key]) { secMin[key] = false; saveSec(); }
+    var el = document.querySelector('#ppt .sec[data-sec="' + key + '"]');
+    if (!el) return;
+    if (typeof applySec === 'function') applySec(el);
+    if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1200);
+  }
+  function doDrill(o) {
+    if (o.group !== undefined && o.group !== groupFilter) { groupFilter = o.group; render(); }
+    if (o.to === 'items') {
+      $('fltTier').value = o.tier || ''; $('fltStatus').value = o.status || ''; $('fltType').value = o.type || '';
+      $('fltSys').value = o.sys || ''; $('fltText').value = o.q || ''; $('fltRestart').value = o.restart || ''; query = String(o.q || '').toLowerCase(); showAll = false;
+      sysFilter = o.tier ? { tier: o.tier } : null;  // keep the Systems table on the same tier
+      renderSystems(); renderItems(); reveal('items');
+    } else if (o.to === 'software') {
+      $('swShow').value = o.all ? '' : 'bad'; $('swTier').value = o.tier || ''; $('swName').value = o.name || '';
+      renderSoftware(); reveal('software');
+    } else if (o.to === 'systems') {
+      sysFilter = (o.tier || o.status || o.issue) ? o : null; query = ''; $('fltText').value = '';
+      // keep Open items on the same tier, so both lists agree
+      $('fltTier').value = o.tier || ''; $('fltStatus').value = ''; $('fltType').value = ''; $('fltSys').value = ''; $('fltRestart').value = ''; showAll = false;
+      renderSystems(); renderItems(); reveal('systems');
+    }
+  }
+  function sysFilterText(f) {
+    if (!f) return '';
+    var parts = [];
+    if (f.tier) { var t = loadConfig().tiers.filter(function (x) { return x.value === f.tier; })[0]; parts.push(t ? t.label : f.tier); }
+    if (f.status) parts.push(f.status.join(' or '));
+    if (f.issue === 'comp') parts.push('below compliance target');
+    if (f.issue === 'soft') parts.push('missing or out-of-date software');
+    if (f.issue === 'exposed') parts.push('still need ' + focus);
+    return parts.join(' \u00B7 ');
+  }
+
+  function dayText(d) { return d === 1 ? '1 day' : d + ' days'; }
+  // The patch deadlines for a tier, made to stand out, plus the next deadline coming up.
+  function slaBlock(t, items, ob) {
+    var box = function (cls, days, label, over) {
+      var type = { kev: 'KEV', crit: 'CRIT', oth: 'OTHER' }[cls];
+      return '<div class="slab drill ' + cls + '" title="Click to see these items"' + drill({ to: 'items', tier: t.value, type: type, status: over ? 'Overdue' : '' }) + '><div class="n">' + esc(days) + '<span class="u">' + (num(days, 0) === 1 ? 'day' : 'days') + '</span></div><div class="l">' + label + '</div>' +
+        (over ? '<div class="o">' + over + ' overdue</div>' : '<div class="o ok0">none overdue</div>') + '</div>';
+    };
+    var pending = items.filter(function (i) { return i.status !== 'Overdue'; }).sort(function (a, b) { return (a.target - a.age) - (b.target - b.age); });
+    var overdue = ob.KEV + ob.Critical + ob.Other, next = pending[0], line;
+    if (next) {
+      var left = Math.max(0, next.target - next.age);
+      line = '\u23F0 Next deadline <b>' + (left === 0 ? 'today' : 'in ' + dayText(left)) + '</b>: <a class="grp"' + drill({ to: 'items', sys: next.sys.id, q: next.fixlet }) + '>' +
+        esc(next.fixlet.length > 60 ? next.fixlet.substring(0, 60) + '\u2026' : next.fixlet) + ' on ' + esc(next.sys.name) + '</a>';
+    } else line = items.length ? '\u23F0 Every open item is past its deadline' : (groupFilter && !data.systems.some(function (s) { return s.tier === t; }) ? 'No systems from the selected computer group are in this tier' : '\u2714 Nothing to patch');
+    return '<div class="slahead">Patch within</div><div class="sla">' +
+      box('kev', t.kev, 'KEV', ob.KEV) + box('crit', t.critical, 'Critical', ob.Critical) + box('oth', t.other, 'Other', ob.Other) + '</div>' +
+      '<div class="deadline' + (overdue ? ' late' : '') + '">' + (overdue ? '<a class="grp"' + drill({ to: 'items', tier: t.value, status: 'Overdue' }) + '><b>' + overdue + ' past deadline.</b></a> ' : '') + line + '</div>';
+  }
+  function renderCards(cfg) {
+    $('cards').innerHTML = cfg.tiers.map(function (t) {
+      var sys = data.systems.filter(function (s) { return s.tier === t; });
+      var n = sys.length, counts = { 'Overdue': 0, 'At risk': 0, 'Due soon': 0, 'On track': 0, 'Up to date': 0 };
+      sys.forEach(function (s) { counts[s.status]++; });
+      var onCadence = n ? Math.round(100 * (n - counts['Overdue']) / n) : null;
+      var items = []; sys.forEach(function (s) { items = items.concat(s.items); });
+      var fixed = sys.reduce(function (a, s) { return a + s.fixed; }, 0), open = items.length;
+      var remPct = (fixed + open) ? Math.floor(100 * fixed / (fixed + open)) : (n ? 100 : null);
+      var ob = overdueByType(items);
+      var bar = n ? '<div class="bar">' + Object.keys(counts).map(function (k) {
+        return counts[k] ? '<span class="drill ' + STATUS_CLASS[k] + '" style="width:' + (100 * counts[k] / n) + '%" title="' + k + ': ' + counts[k] + ' system(s). Click to see them"' + drill({ to: 'systems', tier: t.value, status: [k] }) + '></span>' : '';
+      }).join('') + '</div>' : '<div class="bar empty"></div>';
+      var comp = '';
+      if (t.comp) {
+        var avg = avgCompliance(sys), below = sys.filter(function (s) { return s.compBelow; }).length;
+        comp = '<div class="stat drill"' + drill({ to: 'systems', tier: t.value, issue: 'comp' }) + '><span class="muted">Compliance</span><span>' + (avg === null ? 'no checklist data' : avg + '% avg, ' + below + ' below ' + esc(t.compTarget) + '%') + '</span></div>';
+      }
+      var ag = '';
+      if (t.agents) {
+        var gaps = sys.filter(function (s) { return s.agentGap; }).length;
+        ag = '<div class="stat drill"' + drill({ to: 'software', tier: t.value }) + '><span class="muted">Required software</span><span>' + (gaps ? gaps + ' system(s) missing or out of date' : 'all in place') + '</span></div>';
+      }
+      return '<div class="card"><div class="top drill" title="Click to see this tier\'s open items"' + drill({ to: 'items', tier: t.value }) + '>' + ring(remPct, t.label + ': ' + (remPct === null ? 'no systems' : remPct + '% remediated, ' + fixed + ' patches fixed and ' + open + ' still needed')) +
+        '<div><div class="name">' + esc(t.label) + '</div><div class="muted">' + esc(t.value) + '</div><div class="muted">' + n + ' system(s) \u00B7 <b>' + (remPct === null ? '-' : remPct + '% remediated') + '</b></div>' +
+        '<div class="muted" style="font-size:11px">' + (n ? fixed + ' fixed, ' + open + ' still needed \u00B7 ' + (n - counts['Overdue']) + ' of ' + n + ' systems with nothing overdue' : (focus ? 'No system in this tier is affected' : 'No systems in this tier')) + '</div></div></div>' +
+        slaBlock(t, items, ob) + bar +
+        '<div class="stat drill"' + drill({ to: 'items', tier: t.value, status: 'Overdue' }) + '><span class="muted">Overdue items</span><span>' + (ob.KEV + ob.Critical + ob.Other) + ' (' + ob.KEV + ' KEV)</span></div>' +
+ comp + ag + '</div>';
+    }).join('');
+  }
+
+  function renderChart(cfg) {
+    var rows = cfg.tiers.map(function (t) {
+      var items = data.items.filter(function (i) { return i.sys.tier === t; });
+      return { t: t, c: overdueByType(items) };
+    });
+    var max = rows.reduce(function (m, r) { return Math.max(m, r.c.KEV + r.c.Critical + r.c.Other); }, 0);
+    $('chart').innerHTML = rows.map(function (r) {
+      var total = r.c.KEV + r.c.Critical + r.c.Other;
+      var seg = function (n, col, name) {
+        return n ? '<span class="drill" style="width:' + (100 * n / (max || 1)) + '%;background:' + col + '" title="' + esc(r.t.label) + ' ' + name + ': ' + n + ' overdue. Click to see them"' +
+          drill({ to: 'items', tier: r.t.value, status: 'Overdue', type: { KEV: 'KEV', Critical: 'CRIT', Other: 'OTHER' }[name] }) + '></span>' : '';
+      };
+      return '<div class="row"><a class="grp"' + drill({ to: 'items', tier: r.t.value, status: 'Overdue' }) + '>' + esc(r.t.label) + '</a><div class="track">' + seg(r.c.KEV, 'var(--s1)', 'KEV') + seg(r.c.Critical, 'var(--s2)', 'Critical') +
+        seg(r.c.Other, 'var(--s3)', 'Other') + '</div><b>' + total + '</b></div>';
+    }).join('') || '<div class="muted">No tiers configured.</div>';
+  }
+
+  function fwChips(s) {
+    if (!s.fw.length) return '<span class="muted">No checklist data</span>';
+    return s.fw.map(function (f) {
+      var col = f.below ? 'var(--crit)' : f.pct >= 90 ? 'var(--good)' : 'var(--warn)';
+      return '<span class="chip drill' + (f.below ? ' bad' : '') + '" title="' + esc(f.sites.join(', ') + ': ' + f.fail + ' of ' + f.total + ' checks failing. Click to see them') + '"' + drill({ to: 'items', sys: s.id, type: 'CHECK' }) + '>' +
+        esc(f.label) + ' ' + f.pct + '%<span class="mini"><i style="width:' + f.pct + '%;background:' + col + '"></i></span></span>';
+    }).join('');
+  }
+  function agentChips(s) {
+    if (!s.soft.length) return '<span class="muted">None configured</span>';
+    return s.soft.map(function (a) {
+      var cls = a.ok ? 'good' : (s.tier.agents ? 'bad' : '');
+      return '<span class="chip drill ' + cls + '" title="' + esc(a.detail) + '. Click for the software list"' + drill({ to: 'software', name: a.label, all: true }) + '>' + (a.ok ? '\u2714 ' : '\u2716 ') + esc(a.label) +
+        (a.text && a.text !== 'Installed' ? ' <span class="muted">' + esc(a.text.length > 28 ? a.text.substring(0, 28) + '\u2026' : a.text) + '</span>' : '') + '</span>';
+    }).join('');
+  }
+
+  function renderSystems() {
+    var f = sysFilter;
+    var list = data.systems.filter(function (s) {
+      if (f && f.tier && s.tier.value !== f.tier) return false;
+      if (f && f.status && f.status.indexOf(s.status) < 0) return false;
+      if (f && f.issue === 'comp' && !s.compBelow) return false;
+      if (f && f.issue === 'soft' && !s.agentGap) return false;
+      if (f && f.issue === 'exposed' && !s.items.length) return false;
+      return !query || s.name.toLowerCase().indexOf(query) >= 0 || s.items.some(matches);
+    }).sort(function (a, b) {
+      return (a.tier.label > b.tier.label ? 1 : a.tier.label < b.tier.label ? -1 : 0) ||
+        (STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) || (b.overdue - a.overdue) || a.name.localeCompare(b.name);
+    });
+    $('sysFilter').innerHTML = f ? '<span class="chip">Showing: ' + esc(sysFilterText(f)) + ' (' + list.length + ')</span> <a class="grp" id="sysFilterClr">Show all systems</a>' : '';
+    if ($('sysFilterClr')) $('sysFilterClr').onclick = function () { sysFilter = null; renderSystems(); };
+    $('sysRows').innerHTML = list.length ? list.map(function (s) {
+      // Number cells open this system's items with the matching status; zeros aren't clickable.
+      var nc = function (n, status, title) {
+        return n ? '<td class="drill num" title="' + title + '"' + drill({ to: 'items', sys: s.id, status: status }) + '>' + n + '</td>' : '<td class="muted">0</td>';
+      };
+      return '<tr><td class="drill" title="Show this tier\'s systems"' + drill({ to: 'systems', tier: s.tier.value }) + '>' + esc(s.tier.label) + '</td><td><a class="sys" data-id="' + esc(s.id) + '">' + esc(s.name) + '</a></td>' +
+        '<td class="drill" title="Show this system\'s open items"' + drill({ to: 'items', sys: s.id }) + '>' + pill(s.status) + '</td>' +
+        nc(s.overdue, 'Overdue', 'Show the overdue items on ' + esc(s.name)) + nc(s.soon, 'Due soon', 'Show the items due soon on ' + esc(s.name)) +
+        nc(s.items.length, '', 'Show every open item on ' + esc(s.name)) + nc(s.oldest, 'Overdue', 'Show the overdue items on ' + esc(s.name)) +
+        '<td>' + fwChips(s) + '</td><td>' + agentChips(s) + '</td></tr>';
+    }).join('') : '<tr><td colspan="9">No systems found for this setting.</td></tr>';
+    var links = $('sysRows').getElementsByTagName('a');
+    for (var i = 0; i < links.length; i++) links[i].onclick = function () { doDrill({ to: 'items', sys: this.getAttribute('data-id') }); };
+  }
+
+  function matches(i) {
+    if (!query) return true;
+    return (i.fixlet + ' ' + i.cve + ' ' + i.sys.name + ' ' + i.site + ' ' + i.fixletId).toLowerCase().indexOf(query) >= 0;
+  }
+  // ---------- failing compliance checks (loaded on demand) ----------
+  // Too many to embed in the report, so they are read live: through the BigFix UI API, or EvaluateRelevance in the Console.
+  var CHECKS = { state: 'none', rows: [], error: '' };
+  function checksRelevance(cfg) {
+    var pats = [];
+    cfg.frameworks.forEach(function (f) { if (f.on) pats = pats.concat(patterns(f.match)); });
+    if (!pats.length) return '';
+    var site = '(' + pats.map(function (p) { return 'name of site of it as lowercase contains ' + relStr(p); }).join(' or ') + ')';
+    return 'concatenation "^^" of ((id of item 0 of it as string) & "~~" & name of item 1 of it & "~~" & (source severity of item 1 of it | "") & "~~" & name of site of item 1 of it & "~~" & ' +
+      '(id of site of item 1 of it as string) & "~~" & (id of item 1 of it as string) & "~~" & (content id of default action of item 1 of it | "") & "~~" & ' +
+      '((((now - first became relevant of result (item 0 of it, item 1 of it)) / day) as string) | "0")) of (it, (relevant fixlets of it) whose (fixlet flag of it and ' + site + ')) ' +
+      'of bes computers whose (exists values of results (it, bes properties whose (name of it = "Patch Priority Tiers")))';
+  }
+  function loadChecks() {
+    if (CHECKS.state === 'loading' || CHECKS.state === 'done') return;
+    var cfg = loadConfig(), rel = checksRelevance(cfg);
+    if (!rel) { CHECKS.state = 'error'; CHECKS.error = 'Turn on at least one compliance framework in Configure.'; renderItems(); return; }
+    var run = ui.ok ? uiRelevance(rel) : inConsole ? Promise.resolve(evalRel(rel)) : null;
+    if (!run) { CHECKS.state = 'error'; CHECKS.error = 'Failing compliance checks load live, so they show in the BigFix UI and the Console, not in Web Reports.'; renderItems(); return; }
+    CHECKS.state = 'loading'; renderItems();
+    run.then(function (raw) {
+      CHECKS.rows = raw ? String(raw).split('^^').map(function (r) { return r.split('~~'); }) : [];
+      CHECKS.state = 'done'; renderItems();
+    }).catch(function (e) { CHECKS.state = 'error'; CHECKS.error = 'Could not load the compliance checks: ' + e.message; renderItems(); });
+  }
+  function checkItems() {
+    var byId = {}, cfg = loadConfig();
+    data.systems.forEach(function (s) { byId[s.id] = s; });
+    var fws = cfg.frameworks.filter(function (f) { return f.on; }).map(function (f) { return { label: f.label, pats: patterns(f.match) }; });
+    return CHECKS.rows.map(function (r) {
+      var s = byId[r[0]];
+      if (!s) return null;
+      var site = String(r[3] || ''), fw = fws.filter(function (f) { return f.pats.some(function (p) { return site.toLowerCase().indexOf(p) >= 0; }); })[0];
+      return { key: r[0] + '|' + r[4] + '|' + r[5], sys: s, type: 'CHECK', fixlet: r[1], severity: r[2] || 'Unspecified', cve: fw ? fw.label : '', site: site, siteId: r[4],
+        fixletId: r[5], actionId: r[6] || '', restart: '', age: Math.floor(num(r[7], 0)), target: '-', status: 'Failing' };
+    }).filter(function (x) { return x; });
+  }
+  function restartIs(i, fr) {
+    if (!fr) return true;
+    if (fr === 'ANY') return i.restart === 'Required' || i.restart === 'May require';
+    return i.restart === fr;
+  }
+  function restartCell(r) {
+    if (r === 'Required') return '<span class="pill c-over" title="The action restarts or needs a restart">\u21BB Required</span>';
+    if (r === 'May require') return '<span class="pill c-soon" title="The action may need a restart">\u21BB May require</span>';
+    if (!r) return '<span class="muted">-</span>';
+    return '<span class="muted">' + esc(r) + '</span>';
+  }
+  function typeIs(i, fy) {
+    var crit = String(i.severity).toLowerCase() === 'critical';
+    if (fy === 'CRIT') return i.type !== 'KEV' && crit;
+    if (fy === 'OTHER') return i.type !== 'KEV' && !crit;
+    return i.type === fy;
+  }
+  function renderSoftware() {
+    var show = $('swShow').value, ft = $('swTier').value, fn = $('swName').value, rows = [], names = {};
+    data.systems.forEach(function (s) {
+      s.soft.forEach(function (r) {
+        names[r.label] = true;
+        if (ft && s.tier.value !== ft) return;
+        if (fn && r.label !== fn) return;
+        if (show === 'bad' && r.ok) return;
+        rows.push({ s: s, r: r });
+      });
+    });
+    var keepN = $('swName').value;
+    $('swName').innerHTML = '<option value="">All</option>' + Object.keys(names).sort().map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+    $('swName').value = keepN;
+    rows.sort(function (a, b) { return (a.s.tier.label > b.s.tier.label ? 1 : a.s.tier.label < b.s.tier.label ? -1 : 0) || a.s.name.localeCompare(b.s.name) || a.r.label.localeCompare(b.r.label); });
+    $('swRows').innerHTML = rows.length ? rows.map(function (x) {
+      var s = x.s, r = x.r, required = !!s.tier.agents;
+      var why = /^Out of date/.test(r.detail) ? 'Out of date' : (r.rule.indexOf('Equals ') === 0 && r.text !== 'Not reported' && !NOT_INSTALLED.test(r.text)) ? 'Not ' + r.rule.substring(7) : 'Missing';
+      var groupOk = r.group && s.soft.some(function (o) { return o.group === r.group && o.ok; });
+      var res = r.ok ? '<span class="pill c-clean">\u2714 OK</span>' : '<span class="pill ' + (required && !groupOk ? 'c-over' : 'c-soon') + '">\u2716 ' + esc(why) + '</span>';
+      return '<tr><td>' + esc(s.tier.label) + '</td><td><a class="sys" data-id="' + esc(s.id) + '">' + esc(s.name) + '</a></td><td><b>' + esc(r.label) + '</b><div class="muted" style="font-size:11px">' + esc(r.analysis + ' \u203A ' + r.prop) + '</div></td>' +
+        '<td>' + esc(r.text) + '</td><td>' + esc(r.rule) + '</td><td title="' + esc(r.detail) + '">' + res + '</td><td>' +
+        (required ? (r.group ? 'Group <b>' + esc(r.group) + '</b> (any one passes)' + (groupOk ? ' <span class="pill c-clean">\u2714 group met</span>' : '') : 'Required on ' + esc(s.tier.label)) : '<span class="muted">Not required on ' + esc(s.tier.label) + '</span>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7">' + (show === 'bad' ? 'Nothing is missing or out of date.' : 'No software checks are configured.') + '</td></tr>';
+    $('swNote').innerHTML = rows.length + ' result(s)';
+    var links = $('swRows').getElementsByTagName('a');
+    for (var i = 0; i < links.length; i++) links[i].onclick = function () { doDrill({ to: 'items', sys: this.getAttribute('data-id') }); };
+  }
+  function shownItems() {
+    var ft = $('fltTier').value, fs = $('fltStatus').value, fy = $('fltType').value, fx = $('fltSys').value;
+    var fr = $('fltRestart').value;
+    var base = fy === 'CHECK' ? (CHECKS.state === 'done' ? checkItems() : []) : data.items;
+    if (fy === 'CHECK') fy = '';
+    return base.filter(function (i) {
+      return (!ft || i.sys.tier.value === ft) && (!fs || i.status === fs) && (!fy || typeIs(i, fy)) && (!fx || i.sys.id === fx) && restartIs(i, fr) && matches(i);
+    }).sort(function (a, b) {
+      return (STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) || ((b.age - b.target) - (a.age - a.target)) || a.sys.name.localeCompare(b.sys.name);
+    });
+  }
+
+  function renderItems() {
+    if ($('fltType').value === 'CHECK' && CHECKS.state !== 'done') {
+      if (CHECKS.state === 'none') loadChecks();
+      $('itemRows').innerHTML = '<tr><td colspan="13">' + (CHECKS.state === 'error' ? esc(CHECKS.error) : 'Loading failing compliance checks\u2026') + '</td></tr>';
+      $('itemMore').innerHTML = ''; return;
+    }
+    var all = shownItems(), shown = showAll ? all : all.slice(0, PAGE);
+    $('itemMore').innerHTML = all.length > shown.length ? 'Showing ' + shown.length + ' of ' + all.length + ' items. <button id="btnMore" type="button">Show all</button>' : all.length + ' item(s).';
+    if ($('btnMore')) $('btnMore').onclick = function () { showAll = true; renderItems(); };
+    $('itemRows').innerHTML = shown.length ? shown.map(function (i) {
+      var name = inConsole
+        ? '<a href="link:opendoc?siteid=' + encodeURIComponent(i.siteId) + '&amp;objectid=' + encodeURIComponent(i.fixletId) + '">' + esc(i.fixlet) + '</a>'
+        : esc(i.fixlet);
+      var canPick = i.type !== 'CHECK' || !!i.actionId;
+      return '<tr><td class="pick-only">' + (canPick ? '<input type="checkbox" class="pick" data-key="' + esc(i.key) + '"' + (selected[i.key] ? ' checked' : '') + '>' : '<span class="muted" title="This check has no remediation action">-</span>') + '</td>' +
+        '<td>' + esc(i.sys.tier.label) + '</td><td>' + esc(i.sys.name) + '</td><td>' + pill(i.status) + '</td><td>' + (i.type === 'KEV' ? 'KEV' : i.type === 'CHECK' ? 'Compliance' : 'Patch') +
+        '</td><td>' + restartCell(i.restart) + '</td><td>' + esc(i.severity) + '</td><td>' + name + '</td><td>' + esc(i.cve) + '</td><td>' + i.age + '</td><td>' + i.target +
+        '</td><td>' + esc(i.site) + '</td><td>' + esc(i.fixletId) + '</td></tr>';
+    }).join('') : '<tr><td colspan="13">No open items match the filters.</td></tr>';
+    var boxes = $('itemRows').getElementsByTagName('input');
+    for (var k = 0; k < boxes.length; k++) boxes[k].onchange = function () {
+      var key = this.getAttribute('data-key');
+      if (this.checked) selected[key] = true; else delete selected[key];
+      updateBlCount();
+    };
+    updateBlCount();
+  }
+
+  function fillFilters(cfg) {
+    var keepT = $('fltTier').value, keepS = $('fltSys').value;
+    $('fltTier').innerHTML = '<option value="">All</option>' + cfg.tiers.map(function (t) { return '<option value="' + esc(t.value) + '">' + esc(t.label) + '</option>'; }).join('');
+    $('fltSys').innerHTML = '<option value="">All</option>' + data.systems.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
+      .map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+    $('fltTier').value = keepT; $('fltSys').value = keepS;
+  }
+
+  // ---------- computer groups ----------
+  var GROUP_KEY = 'patchPriorityTiersGroup', groupFilter = '', groupsShowAll = false;
+  try { groupFilter = window.localStorage.getItem(GROUP_KEY) || ''; } catch (e) { /* blocked */ }
+  function readGroups(tagged) {
+    var el = $('dataGroups'), raw = el ? trim(el.value) : '';
+    if ((!raw || raw.indexOf('<' + '?') === 0) && inConsole) raw = trim(evalRel(REL.Groups));
+    if (!raw || raw.indexOf('<' + '?') === 0) return [];
+    return raw.split('^^').map(function (x) {
+      var p = x.split('~~'), m = {};
+      String(p[2] || '').split(';').forEach(function (id) { if (tagged[id]) m[id] = true; });
+      return { id: p[0], name: p[1] || ('Group ' + p[0]), members: m, n: Object.keys(m).length };
+    }).filter(function (g) { return g.n > 0; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+  }
+  function scopeTo(all, group) {
+    if (!group) return all;
+    var sys = all.systems.filter(function (s) { return group.members[s.id]; });
+    var ids = {}; sys.forEach(function (s) { ids[s.id] = true; });
+    return { systems: sys, items: all.items.filter(function (i) { return ids[i.sys.id]; }), unmapped: all.unmapped, tagged: all.tagged, missingChecks: all.missingChecks };
+  }
+  function stats(sys) {
+    var n = sys.length, over = sys.filter(function (s) { return s.status === 'Overdue'; }).length;
+    var risk = sys.filter(function (s) { return s.status === 'Overdue' || s.status === 'At risk'; }).length;
+    var items = 0, kev = 0, open = 0, uniq = {};
+    sys.forEach(function (s) { s.items.forEach(function (i) { open++; uniq[i.site + '|' + i.fixletId] = true; if (i.status === 'Overdue') { items++; if (i.type === 'KEV') kev++; } }); });
+    var comp = avgCompliance(sys);
+    var need = sys.filter(function (s) { return s.tier.agents && s.soft.length; }), ok = need.filter(function (s) { return !s.agentGap; }).length;
+    var cf = 0, ct = 0, byFw = {};
+    sys.forEach(function (s) { s.fw.forEach(function (f) { cf += f.fail; ct += f.total; var b = byFw[f.label] = byFw[f.label] || { fail: 0, total: 0 }; b.fail += f.fail; b.total += f.total; }); });
+    var fwText = Object.keys(byFw).map(function (k) { return k + ': ' + byFw[k].fail + ' of ' + byFw[k].total + ' failing'; }).join('; ');
+    return { checksFail: cf, checksTotal: ct, checksPass: ct - cf, fwText: fwText, open: open, uniq: Object.keys(uniq).length, n: n, cadence: n ? Math.round(100 * (n - over) / n) : null, items: items, kev: kev, risk: risk, comp: comp, soft: need.length ? Math.round(100 * ok / need.length) : null, softText: ok + ' of ' + need.length };
+  }
+  function meter(pct, goodAt) {
+    if (pct === null) return '<span class="muted">-</span>';
+    var col = pct >= goodAt ? 'var(--good)' : pct >= goodAt - 20 ? 'var(--warn)' : 'var(--crit)';
+    return '<span class="meter"><i style="width:' + pct + '%;background:' + col + '"></i></span>' + pct + '%';
+  }
+  function renderGroups(all) {
+    var groups = data.groups, sel = $('fltGroup');
+    sel.innerHTML = '<option value="">All tiered systems (' + all.systems.length + ')</option>' + groups.map(function (g) {
+      return '<option value="' + esc(g.id) + '">' + esc(g.name) + ' (' + g.n + ')</option>'; }).join('');
+    sel.value = groupFilter;
+    if (sel.value !== groupFilter) { groupFilter = ''; sel.value = ''; }
+    var rows = groups.map(function (g) { return { g: g, st: stats(all.systems.filter(function (s) { return g.members[s.id]; })) }; })
+      .sort(function (a, b) { return (a.st.cadence - b.st.cadence) || (b.st.items - a.st.items) || a.g.name.localeCompare(b.g.name); });
+    var shown = groupsShowAll ? rows : rows.slice(0, 15);
+    $('grpRows').innerHTML = shown.length ? shown.map(function (r) {
+      var st = r.st;
+      var gid = r.g.id, cell = function (o, html, title, zero) {
+        if (zero) return '<td>' + html + '</td>';
+        o.group = gid; return '<td class="drill glink"' + drill(o) + ' title="' + esc((title ? title + '. ' : '') + 'Click to see them') + '">' + html + '</td>';
+      };
+      return '<tr' + (gid === groupFilter ? ' style="outline:2px solid var(--accent)"' : '') + '><td><a class="grp" data-id="' + esc(gid) + '">' + esc(r.g.name) + '</a></td>' +
+        cell({ to: 'systems' }, '<span class="lnk">' + st.n + '</span>', 'The group\'s tiered systems') +
+        cell({ to: 'items' }, '<span class="lnk">' + st.uniq + '</span> <span class="muted">(' + st.open + ' installs)</span>', st.open + ' patch installs across the group\'s tiered systems; ' + st.uniq + ' different patches', !st.open) +
+        cell({ to: 'systems', status: ['Overdue'] }, meter(st.cadence, 90), 'Systems with overdue patches') +
+        cell({ to: 'items', status: 'Overdue' }, '<span class="lnk">' + st.items + '</span> <span class="muted">(' + st.kev + ' KEV)</span>', 'Overdue patches', !st.items) +
+        cell({ to: 'systems', status: ['Overdue', 'At risk'] }, '<span class="lnk">' + st.risk + '</span>', 'Systems overdue or at risk', !st.risk) +
+        cell({ to: 'items', type: 'CHECK' }, st.checksTotal ? '<span class="lnk">' + st.checksFail.toLocaleString() + '</span> failing <span class="muted">of ' + st.checksTotal.toLocaleString() + '</span>' : '<span class="muted">No checklist data</span>', st.fwText, !st.checksFail) +
+        cell({ to: 'items', type: 'CHECK' }, meter(st.comp, 90), 'Failing compliance checks', st.comp === null) +
+        cell({ to: 'software' }, st.soft === null ? '<span class="muted">-</span>' : meter(st.soft, 100) + ' <span class="muted">(' + st.softText + ')</span>', 'Systems missing or on old versions of required software', st.soft === null || st.soft === 100) + '</tr>';
+    }).join('') : '<tr><td colspan="9">No computer groups contain tiered systems.</td></tr>';
+    $('grpMore').innerHTML = rows.length > shown.length ? 'Showing the ' + shown.length + ' weakest of ' + rows.length + ' groups. <button id="btnGrpAll" type="button">Show all</button>' : (rows.length ? rows.length + ' group(s) contain tiered systems. Click a group to filter the report.' : '');
+    if ($('btnGrpAll')) $('btnGrpAll').onclick = function () { groupsShowAll = true; render(); };
+    Array.prototype.forEach.call($('grpRows').querySelectorAll('a.grp'), function (a) {
+      a.onclick = function () { setGroup(this.getAttribute('data-id') === groupFilter ? '' : this.getAttribute('data-id')); };
+    });
+  }
+  function setGroup(id) {
+    groupFilter = id || '';
+    try { window.localStorage.setItem(GROUP_KEY, groupFilter); } catch (e) { /* blocked */ }
+    render();
+  }
+
+  function render() {
+    var cfg = loadConfig();
+    var all = build(cfg);
+    var tagged = {}; all.systems.forEach(function (s) { tagged[s.id] = true; });
+    data = all;
+    data.groups = readGroups(tagged);
+    var group = data.groups.filter(function (g) { return g.id === groupFilter; })[0] || null;
+    if (groupFilter && !group) groupFilter = '';
+    renderGroups(all);
+    data = scopeTo(all, group);
+    data.groups = all.groups || readGroups(tagged);
+    $('scopeNote').innerHTML = group ? '<span class="scopeon">\u26A0 Filtered to <b>' + esc(group.name) + '</b>: ' + data.systems.length + ' of ' + all.systems.length +
+      ' tiered systems. Every section shows only these. <button type="button" id="clrGroup" class="primary">Show all systems</button></span>' : '';
+    $('ppt').classList.toggle('scoped', !!group || !!focus);
+    $('focusNote').innerHTML = focusSummary(data); fillFocusList();
+    if ($('clrGroup')) $('clrGroup').onclick = function () { setGroup(''); };
+    var warn = '';
+    if (data.tagged === 0) warn = '<div class="warn">No systems report the setting <b>' + esc(cfg.settingName) + '</b>. Check the setting name, and check that the Patch Priority Tiers analysis is activated.</div>';
+    else if (data.unmapped.length) warn = '<div class="warn"><b>' + data.unmapped.length + ' system(s) have a value with no tier:</b> ' + esc(data.unmapped.join(', ')) + '</div>';
+    if (data.missingChecks && data.missingChecks.length) warn += '<div class="warn"><b>Software checks not in this report\'s data yet:</b> ' + esc(data.missingChecks.join(', ')) +
+      '. Open Configure, click Export settings for all users, and paste the output into the Editor as it describes.</div>';
+    $('drift').innerHTML = warn;
+    fillFilters(cfg); renderKpis(cfg); renderCards(cfg); renderChart(cfg); renderSystems(); renderItems();
+    var keepT = $('swTier').value;
+    $('swTier').innerHTML = '<option value="">All</option>' + cfg.tiers.map(function (t) { return '<option value="' + esc(t.value) + '">' + esc(t.label) + '</option>'; }).join('');
+    $('swTier').value = keepT; renderSoftware();
+    var note = function (k, t) { var el = document.querySelector('#ppt .sec[data-sec="' + k + '"] .secnote'); if (el) el.innerHTML = esc(t); };
+    note('tiers', cfg.tiers.length + ' tiers'); note('groups', data.groups.length + ' group(s)');
+    note('systems', data.systems.length + ' system(s)');
+    note('software', data.systems.filter(function (s) { return s.agentGap; }).length + ' system(s) missing software'); note('items', data.items.length + ' item(s)');
+  }
+
+  // ---------- settings form ----------
+  function tbody(id) { return $(id).getElementsByTagName('tbody')[0]; }
+  function rowRemover(tr) { tr.querySelector('.tx').onclick = function () { tr.parentNode.removeChild(tr); }; }
+  function addRow(t) {
+    t = t || { value: '', label: '', kev: 30, critical: 30, other: 30, comp: false, compTarget: 90, agents: false, alert: false };
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><input class="tv" size="18" value="' + esc(t.value) + '"></td><td><input class="tl" size="8" value="' + esc(t.label) + '"></td>' +
+      '<td><input class="tk" size="3" value="' + esc(t.kev) + '"></td><td><input class="tc" size="3" value="' + esc(t.critical) + '"></td>' +
+      '<td><input class="to" size="3" value="' + esc(t.other) + '"></td><td><input type="checkbox" class="ts"' + (t.comp ? ' checked' : '') + '></td>' +
+      '<td><input class="tt" size="3" value="' + esc(t.compTarget) + '"></td><td><input type="checkbox" class="tg"' + (t.agents ? ' checked' : '') + '></td>' +
+      '<td><input type="checkbox" class="ta"' + (t.alert ? ' checked' : '') + '></td><td><button type="button" class="tx">Remove</button></td>';
+    rowRemover(tr); tbody('cfgMap').appendChild(tr);
+  }
+  function addFw(f) {
+    f = f || { on: true, label: '', match: '' };
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="checkbox" class="fo"' + (f.on ? ' checked' : '') + '></td><td><input class="fl" size="12" value="' + esc(f.label) + '"></td>' +
+      '<td><input class="fm" size="40" value="' + esc(f.match) + '" placeholder="e.g. My Custom Checklist"></td><td><button type="button" class="tx">Remove</button></td>';
+    rowRemover(tr); tbody('cfgFw').appendChild(tr);
+  }
+  var PROPS = null;
+  function propIndex() {
+    if (PROPS) return PROPS;
+    PROPS = {};
+    var el = $('dataProps'), raw = el ? trim(el.value) : '';
+    if ((!raw || raw.indexOf('<' + '?') === 0) && inConsole) raw = trim(evalRel(REL.Props));
+    if (raw && raw.indexOf('<' + '?') !== 0) raw.split('^^').forEach(function (x) {
+      var i = x.indexOf('~~');
+      if (i < 0) return;
+      var a = x.substring(0, i);
+      (PROPS[a] = PROPS[a] || []).push(x.substring(i + 2));
+    });
+    $('dlAnalyses').innerHTML = Object.keys(PROPS).sort().map(function (a) { return '<option value="' + esc(a) + '">'; }).join('');
+    return PROPS;
+  }
+  var agRow = 0;
+  function addAg(a) {
+    a = a || { on: true, label: '', analysis: '', prop: '', type: 'installed', value: '', group: '' };
+    var idx = propIndex(), id = 'dlProps' + (agRow++);
+    var tr = document.createElement('tr');
+    var sel = function (v) { return ['installed', 'equals', 'version'].map(function (t) {
+      return '<option value="' + t + '"' + (t === v ? ' selected' : '') + '>' + { installed: 'Installed', equals: 'Equals', version: 'Version at least' }[t] + '</option>'; }).join(''); };
+    tr.innerHTML = '<td><input type="checkbox" class="ao"' + (a.on ? ' checked' : '') + '></td><td><input class="al" size="16" value="' + esc(a.label) + '"></td>' +
+      '<td><input class="aa" size="24" list="dlAnalyses" placeholder="Search analyses" value="' + esc(a.analysis) + '"></td>' +
+      '<td><input class="ap" size="30" list="' + id + '" placeholder="Pick a property" value="' + esc(a.prop) + '"><datalist id="' + id + '"></datalist></td>' +
+      '<td><select class="at">' + sel(a.type) + '</select></td><td><input class="av" size="12" value="' + esc(a.value) + '" placeholder="e.g. Running or 4.1"></td>' +
+      '<td><input class="ag" size="8" value="' + esc(a.group) + '" placeholder="optional"></td><td><button type="button" class="tx">Remove</button></td>';
+    var fill = function () {
+      var list = idx[trim(tr.querySelector('.aa').value)] || [];
+      $(id).innerHTML = list.slice().sort().map(function (p) { return '<option value="' + esc(p) + '">'; }).join('');
+    };
+    tr.querySelector('.aa').onchange = fill; tr.querySelector('.aa').oninput = fill;
+    tr.querySelector('.ap').onchange = function () { if (!trim(tr.querySelector('.al').value)) tr.querySelector('.al').value = this.value; };
+    rowRemover(tr); tbody('cfgAg').appendChild(tr); fill();
+  }
+  function fillForm(c) {
+    $('cfgSetting').value = c.settingName;
+    tbody('cfgMap').innerHTML = ''; c.tiers.forEach(function (t) { addRow(t); });
+    tbody('cfgFw').innerHTML = ''; c.frameworks.forEach(function (f) { addFw(f); });
+    tbody('cfgAg').innerHTML = ''; c.checks.forEach(function (a) { addAg(a); });
+    $('cfgCve').checked = c.cveOnly !== false;
+  }
+  function rows(id) { return Array.prototype.slice.call(tbody(id).getElementsByTagName('tr')); }
+  function readForm() {
+    var c = { settingName: trim($('cfgSetting').value), tiers: [], frameworks: [], checks: [], cveOnly: $('cfgCve').checked };
+    rows('cfgMap').forEach(function (tr) {
+      var q = function (cls) { return tr.querySelector(cls); };
+      var v = trim(q('.tv').value);
+      if (!v) return;
+      c.tiers.push({ value: v, label: trim(q('.tl').value) || v, kev: num(q('.tk').value, 30), critical: num(q('.tc').value, 30),
+        other: num(q('.to').value, 30), comp: q('.ts').checked, compTarget: num(q('.tt').value, 90), agents: q('.tg').checked, alert: q('.ta').checked });
+    });
+    rows('cfgFw').forEach(function (tr) {
+      var l = trim(tr.querySelector('.fl').value), m = trim(tr.querySelector('.fm').value);
+      if (l || m) c.frameworks.push({ on: tr.querySelector('.fo').checked, label: l || m, match: m });
+    });
+    rows('cfgAg').forEach(function (tr) {
+      var p = trim(tr.querySelector('.ap').value);
+      if (!p) return;
+      c.checks.push({ on: tr.querySelector('.ao').checked, label: trim(tr.querySelector('.al').value) || p, analysis: trim(tr.querySelector('.aa').value) || GLOBAL,
+        prop: p, type: tr.querySelector('.at').value, value: trim(tr.querySelector('.av').value), group: trim(tr.querySelector('.ag').value) });
+    });
+    return c;
+  }
+  function msg(id, text) { $(id).innerHTML = text ? '<div class="warn">' + esc(text) + '</div>' : ''; }
+  function validate(c) {
+    if (!c.settingName) return 'Enter a client setting name.';
+    if (c.settingName.toLowerCase().indexOf('_custom') !== 0) return 'The Patch Priority Tiers analysis only reports settings whose names start with _Custom.';
+    if (!c.tiers.length) return 'Add at least one tier.';
+    for (var i = 0; i < c.checks.length; i++) {
+      if (c.checks[i].type === 'equals' && !c.checks[i].value) return 'Enter the value to match for ' + c.checks[i].label + '.';
+    }
+    return '';
+  }
+
+  // ---------- alert report (Web Reports scheduled activity) ----------
+  function relStr(s) { return '"' + String(s).replace(/%/g, '%25').replace(/"/g, '%22') + '"'; }
+  // Same output as checks_rel in build.py.
+  function checksRel(checks) {
+    var tagged = 'bes computers whose (exists values of results (it, bes properties whose (name of it = "Patch Priority Tiers")))';
+    var parts = checks.filter(function (c) { return trim(c.prop); }).map(function (c) {
+      var src = c.analysis === GLOBAL ? 'not exists source analysis of it' : '(name of source analysis of it | "") = ' + relStr(c.analysis);
+      return relStr(checkKey(c) + '|') + ' & (concatenation ";;" of values of results (it, bes properties whose (name of it = ' + relStr(c.prop) + ' and ' + src + ')))';
+    });
+    if (!parts.length) return '""';
+    return 'concatenation "^^" of ((id of it as string) & "~~" & ' + parts.join(' & "@@" & ') + ') of ' + tagged;
+  }
+  function siteMatch(pats, expr) { return '(' + pats.map(function (p) { return expr + ' as lowercase contains ' + relStr(p); }).join(' or ') + ')'; }
+  function buildAlert(c) {
+    var prop = 'bes properties whose (name of it = "Patch Priority Tiers")';
+    var scope = REL.scope + (c.cveOnly ? ' and (cve id list of it | "") != ""' : '');
+    var parts = [];
+    c.tiers.filter(function (t) { return t.alert; }).forEach(function (t) {
+      var comps = '(bes computers whose (exists values whose (it as lowercase = ' + relStr((c.settingName + '=' + t.value).toLowerCase()) + ') of results (it, ' + prop + ')))';
+      var label = relStr(t.label);
+      parts.push('concatenation of trs of (td of html (name of item 0 of it) & td of html ' + label +
+        ' & td of html (if name of site of item 1 of it starts with "Known Exploited" then "KEV" else "Patch") & td of html (source severity of item 1 of it | "Unspecified")' +
+        ' & td of html (name of item 1 of it) & td of html (cve id list of item 1 of it | "")' +
+        ' & td of html ((((now - first became relevant of result (item 0 of it, item 1 of it)) / day) as string) | "")) of ((it, (relevant fixlets of it) whose (' + scope + ')) of ' + comps + ')' +
+        ' whose (((now - first became relevant of result (item 0 of it, item 1 of it)) > ((if name of site of item 1 of it starts with "Known Exploited" then ' + num(t.kev, 30) +
+        ' else if (source severity of item 1 of it | "") as lowercase = "critical" then ' + num(t.critical, 30) + ' else ' + num(t.other, 30) + ') * day)) | false)');
+      if (t.comp) {
+        c.frameworks.forEach(function (f) {
+          var pats = patterns(f.match);
+          if (!f.on || !pats.length) return;
+          var fl = relStr(f.label);
+          parts.push('concatenation of trs of (td of html (name of item 0 of it) & td of html ' + label + ' & td of html ' + fl + ' & td of html ""' +
+            ' & td of html ((item 1 of it as string) & " of " & (item 2 of it as string) & " checks failing") & td of html "" & td of html "")' +
+            ' of ((it, number of (relevant fixlets of it) whose (fixlet flag of it and ' + siteMatch(pats, 'name of site of it') + '),' +
+            ' ((sum of (number of fixlets whose (fixlet flag of it) of item 1 of it) of (it, bes sites whose ' + siteMatch(pats, 'name of it') + ')' +
+            ' whose (set of subscribed computers of item 1 of it contains item 0 of it)) | 0)) of ' + comps + ')' +
+            ' whose (item 2 of it > 0 and item 1 of it * 100 > (100 - ' + num(t.compTarget, 90) + ') * item 2 of it)');
+        });
+      }
+      if (t.agents) {
+        c.checks.filter(function (k) { return k.on && k.prop; }).forEach(function (k) {
+          var vals = 'values of results (item 0 of it, bes properties whose (name of it = ' + relStr(k.prop) + ' and ' +
+            (k.analysis === GLOBAL ? 'not exists source analysis of it' : '(name of source analysis of it | "") = ' + relStr(k.analysis)) + '))';
+          var ok;
+          if (k.type === 'equals') ok = 'exists (' + vals + ') whose (it as lowercase = ' + relStr(String(k.value).toLowerCase()) + ')';
+          else if (k.type === 'version') {
+            if (!k.value) return;  // "newest found" can't be worked out in an alert
+            ok = 'exists (' + vals + ') whose ((parenthesized part 2 of first match (regex "(^|[^0-9.])([0-9]+(\\.[0-9]+)+)") of it as version >= ' + relStr(k.value) + ' as version) | false)';
+          } else ok = 'exists (' + vals + ') whose (it as lowercase != "not installed" and it != "")';
+          k.ok = ok;
+        });
+        var withRel = c.checks.filter(function (k) { return k.on && k.prop && k.ok; });
+        var gs = {};
+        withRel.forEach(function (k) { var g = trim(k.group) || ('#' + k.label); (gs[g] = gs[g] || []).push(k); });
+        Object.keys(gs).forEach(function (g) {
+          var ks = gs[g], name = g.charAt(0) === '#' ? g.substring(1) : g + ' (' + ks.map(function (k) { return k.label; }).join(' or ') + ')';
+          parts.push('concatenation of trs of (td of html (name of item 0 of it) & td of html ' + label + ' & td of html "Software" & td of html ""' +
+            ' & td of html ' + relStr('Missing or out of date: ' + name) + ' & td of html "" & td of html "") of (' +
+            '(it, it) of ' + comps + ') whose (not (' + ks.map(function (k) { return '(' + k.ok + ')'; }).join(' or ') + '))');
+        });
+        c.checks.forEach(function (k) { delete k.ok; });
+      }
+    });
+    if (!parts.length) return '';
+    return '<h2>Patch Priority Tiers: overdue and at-risk items</h2>\n<table border="1" cellpadding="4" cellspacing="0">\n' +
+      '<tr><th>System</th><th>Tier</th><th>Type</th><th>Severity</th><th>Item</th><th>CVE</th><th>Days relevant</th></tr>\n' +
+      parts.map(function (p) { return '<' + '?Relevance ' + p + ' ?' + '>'; }).join('\n') + '\n</table>';
+  }
+
+  // ---------- BigFix UI API (Scripted Report only) ----------
+  // A Scripted Report runs in a same-origin frame of the BigFix UI, so it can call the UI's own API with the
+  // signed-in user's session and permissions. Calls need the UI's CSRF token. Web Reports and the Console don't have this.
+  var ui = { ok: false, token: null };
+  function uuid() {
+    try { return window.crypto.randomUUID(); } catch (e) { return 'ppt-' + Date.now() + '-' + Math.random().toString(16).slice(2); }
+  }
+  function uiToken() {
+    return fetch('/api/csrf-token', { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) { if (!j || !j.csrfToken) throw new Error('no token'); ui.token = j.csrfToken; return ui.token; });
+  }
+  function uiPost(path, data, retried) {
+    return fetch('/api' + path, { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': ui.token },
+      body: JSON.stringify({ requestId: uuid(), timestamp: String(Date.now()), data: data }) })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { j = { message: t }; } return { status: r.status, body: j }; }); })
+      .then(function (res) {
+        var m = (res.body && (res.body.message || (res.body.data && res.body.data.errorMessage))) || '';
+        if (res.status === 403 && /csrf/i.test(m) && !retried) return uiToken().then(function () { return uiPost(path, data, true); });
+        return res;
+      });
+  }
+  function uiRelevance(q) {
+    return uiPost('/bfprox/v2/relevance', { query: q }).then(function (res) {
+      if (res.status !== 200) throw new Error((res.body && res.body.message) || ('HTTP ' + res.status));
+      var a = res.body && res.body.data && res.body.data.answer;
+      return (a || []).map(String).join('^^');
+    });
+  }
+  // Software checks and the property list are read live, so new checks need no export step here.
+  function uiRefreshLive(cfg) {
+    var jobs = [uiRelevance(checksRel(cfg.checks)).then(function (t) { if ($('dataChecks')) $('dataChecks').value = t; })];
+    if (!PROPS_LOADED) jobs.push(uiRelevance(REL.Props).then(function (t) { if ($('dataProps')) $('dataProps').value = t; PROPS = null; PROPS_LOADED = true; }));
+    return Promise.all(jobs).catch(function (e) { console.error('Patch Priority Tiers: live read failed', e); });
+  }
+  var PROPS_LOADED = false;
+  function uiInit() {
+    if (inConsole || !window.fetch) return;
+    uiToken().then(function () {
+      ui.ok = true;
+      $('ppt').classList.add('ui-api');
+      return uiRefreshLive(loadConfig());
+    }).then(function () { render(); }).catch(function () { /* not inside the BigFix UI */ });
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function localStamp(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00';
+  }
+  function radio(name) { var r = document.querySelector('#ppt input[name="' + name + '"]:checked'); return r ? r.value : ''; }
+  function fromInput(v) {
+    // datetime-local gives "YYYY-MM-DDTHH:MM"; the BigFix UI API takes "YYYY-MM-DD HH:MM:SS".
+    if (!v) return null;
+    var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+  }
+  function toInput(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  // Returns { settings, text } or { error }.
+  function schedule() {
+    var start = null, end = null, s = { UseUTCTime: $('depUtc').checked, HasStartTime: false, HasEndTime: false };
+    if (radio('depStartMode') === 'at') {
+      start = fromInput($('depStartAt').value);
+      if (!start) return { error: 'Pick a start date and time, or choose Now.' };
+      s.HasStartTime = true; s.StartDateTime = localStamp(start);
+    }
+    var base = start || new Date(), endMode = radio('depEndMode');
+    if (endMode === 'after') end = new Date(base.getTime() + num($('depEnd').value, 48) * 3600 * 1000);
+    else if (endMode === 'at') {
+      end = fromInput($('depEndAt').value);
+      if (!end) return { error: 'Pick an end date and time, or choose another end option.' };
+    }
+    if (end) {
+      if (end <= base) return { error: 'The end must be after the start.' };
+      s.HasEndTime = true; s.EndDateTime = localStamp(end);
+    }
+    var tz = s.UseUTCTime ? ' (UTC)' : ' (each system\'s local time)';
+    return { settings: s, text: (start ? 'starting ' + localStamp(start) : 'starting now') + ', ' + (end ? 'ending ' + localStamp(end) : 'with no end time') + tz };
+  }
+  // Targets: the union of the ticked choices. Computers and groups are read live from the BigFix UI.
+  var TG = { computers: null, groupMembers: {}, picked: {} };
+  function loadTargets() {
+    if (TG.computers) return Promise.resolve();
+    return Promise.all([
+      uiRelevance('(id of it as string & "~~" & name of it & "~~" & (operating system of it | "")) of bes computers'),
+      uiRelevance('(id of it as string & "~~" & name of it & "~~" & (number of members of it as string)) of bes computer groups')
+    ]).then(function (r) {
+      TG.computers = r[0] ? r[0].split('^^').map(function (x) { var p = x.split('~~'); return { id: p[0], name: p[1], os: p[2] || '' }; })
+        .sort(function (a, b) { return a.name.localeCompare(b.name); }) : [];
+      var groups = r[1] ? r[1].split('^^').map(function (x) { var p = x.split('~~'); return { id: p[0], name: p[1], n: p[2] }; })
+        .sort(function (a, b) { return a.name.localeCompare(b.name); }) : [];
+      $('tgGroupSel').innerHTML = '<option value="">Pick a group</option>' + groups.map(function (g) {
+        return '<option value="' + esc(g.id) + '">' + esc(g.name) + ' (' + esc(g.n) + ')</option>'; }).join('');
+      renderPickList();
+    }).catch(function (e) { $('tgGroupSel').innerHTML = '<option value="">Could not load groups</option>'; console.error(e); });
+  }
+  function renderPickList() {
+    var q = trim($('tgSearch').value).toLowerCase(), list = (TG.computers || []).filter(function (c) { return !q || (c.name + ' ' + c.os).toLowerCase().indexOf(q) >= 0; });
+    var shown = list.slice(0, 200);
+    $('tgList').innerHTML = shown.map(function (c) {
+      return '<label style="display:block"><input type="checkbox" class="tgc" data-id="' + esc(c.id) + '"' + (TG.picked[c.id] ? ' checked' : '') + '> ' + esc(c.name) + ' <span class="muted">' + esc(c.os) + '</span></label>';
+    }).join('') + (list.length > shown.length ? '<div class="muted">' + (list.length - shown.length) + ' more, search to narrow.</div>' : '') + (TG.computers && !list.length ? '<div class="muted">No match.</div>' : '');
+    Array.prototype.forEach.call($('tgList').querySelectorAll('.tgc'), function (b) {
+      b.onchange = function () { if (this.checked) TG.picked[this.getAttribute('data-id')] = true; else delete TG.picked[this.getAttribute('data-id')]; $('tgPick').checked = Object.keys(TG.picked).length > 0; reviewDeploy(); };
+    });
+  }
+  function groupMembers(id) {
+    if (!id) return Promise.resolve([]);
+    if (TG.groupMembers[id]) return Promise.resolve(TG.groupMembers[id]);
+    return uiRelevance('(id of it as string) of members of bes computer groups whose (id of it = ' + parseInt(id, 10) + ')').then(function (t) {
+      TG.groupMembers[id] = t ? t.split('^^') : []; return TG.groupMembers[id];
+    });
+  }
+  function deployPlan(groupIds) {
+    var items = selectedItems(), seen = {}, fixlets = [], comps = {};
+    items.forEach(function (i) {
+      if ($('tgSel').checked) comps[i.sys.id] = true;
+      var k = i.site + '|' + i.fixletId;
+      if (seen[k]) return; seen[k] = true;
+      fixlets.push({ action: i.actionId || 'Action1', fixletId: parseInt(i.fixletId, 10), sitename: i.site, title: i.fixlet });
+    });
+    if ($('tgTier').checked) {
+      var tiers = {};
+      Array.prototype.forEach.call($('tgTiers').querySelectorAll('input:checked'), function (b) { tiers[b.value] = true; });
+      data.systems.forEach(function (s) { if (tiers[s.tier.value]) comps[s.id] = true; });
+    }
+    if ($('tgGroup').checked) (groupIds || []).forEach(function (id) { comps[id] = true; });
+    if ($('tgPick').checked) Object.keys(TG.picked).forEach(function (id) { comps[id] = true; });
+    var byId = {};
+    (TG.computers || []).forEach(function (c) { byId[c.id] = c.name; });
+    data.systems.forEach(function (s) { byId[s.id] = s.name; });
+    var ids = Object.keys(comps);
+    var restarts = items.filter(function (i) { return i.restart === 'Required' || i.restart === 'May require'; });
+    var rs = {}; restarts.forEach(function (i) { rs[i.site + '|' + i.fixletId] = true; });
+    return { restartCount: Object.keys(rs).length, fixlets: fixlets, computerIds: ids, systems: ids.map(function (id) { return byId[id] || ('ID ' + id); }).sort() };
+  }
+  function planWithGroups() {
+    return ($('tgGroup').checked ? groupMembers($('tgGroupSel').value) : Promise.resolve([])).then(function (g) { return deployPlan(g); });
+  }
+  function openDeploy() {
+    var plan = deployPlan();
+    if (!plan.fixlets.length) { msg('actMsg', 'Select at least one item in the Open items table.'); return; }
+    msg('actMsg', '');
+    var cfg = loadConfig();
+    $('tgTiers').innerHTML = cfg.tiers.map(function (t) { return '<label><input type="checkbox" value="' + esc(t.value) + '"> ' + esc(t.label) + '</label>'; }).join(' ');
+    Array.prototype.forEach.call($('tgTiers').querySelectorAll('input'), function (b) { b.onchange = function () { $('tgTier').checked = !!$('tgTiers').querySelector('input:checked'); reviewDeploy(); }; });
+    loadTargets();
+    $('depName').value = 'Patch Priority Tiers - ' + plan.fixlets.length + ' Fixlet(s) - ' + new Date().toISOString().substring(0, 10);
+    $('depSummary').innerHTML = ''; $('depMsg').innerHTML = ''; $('btnDepGo').style.display = 'none';
+    var now = new Date();
+    if (!$('depStartAt').value) $('depStartAt').value = toInput(new Date(now.getTime() + 3600 * 1000));
+    if (!$('depEndAt').value) $('depEndAt').value = toInput(new Date(now.getTime() + 49 * 3600 * 1000));
+    $('dep').style.display = 'block';
+    reviewDeploy();
+    if ($('dep').scrollIntoView) $('dep').scrollIntoView();
+  }
+  var reviewSeq = 0;
+  function reviewDeploy() {
+    var seq = ++reviewSeq;
+    $('btnDepGo').style.display = 'none';
+    planWithGroups().then(function (plan) { if (seq === reviewSeq) showReview(plan); })
+      .catch(function (e) { $('depSummary').innerHTML = '<div class="warn">Could not read the computer group: ' + esc(e.message) + '</div>'; });
+  }
+  function showReview(plan) {
+    var sc = schedule();
+    if (sc.error) { $('depSummary').innerHTML = '<div class="warn">' + esc(sc.error) + '</div>'; $('btnDepGo').style.display = 'none'; return; }
+    if (!plan.computerIds.length) { $('depSummary').innerHTML = '<div class="warn">Pick at least one target.</div>'; return; }
+    $('depSummary').innerHTML = '<div class="warn"><b>' + plan.fixlets.length + ' Fixlet(s) on ' + plan.computerIds.length + ' system(s)</b>, ' + esc(sc.text) + '.<br>' +
+      '<b>Systems:</b> ' + esc(plan.systems.slice(0, 40).join(', ')) + (plan.systems.length > 40 ? ' and ' + (plan.systems.length - 40) + ' more' : '') + '<br><b>Fixlets:</b><ul>' +
+      plan.fixlets.map(function (f) { return '<li>' + esc(f.title) + ' <span class="muted">(' + esc(f.sitename) + ', ' + f.fixletId + ', ' + esc(f.action) + ')</span></li>'; }).join('') +
+      '</ul>' + (plan.restartCount ? '<b>\u21BB ' + plan.restartCount + ' of these Fixlet(s) require or may require a restart.</b> Schedule accordingly.<br>' : '') +
+      'Check this list, then click <b>Deploy now</b>.</div>';
+    $('btnDepGo').style.display = 'inline-block';
+  }
+  function doDeploy() { planWithGroups().then(sendDeploy).catch(function (e) { msg('depMsg', 'Could not read the targets: ' + e.message); }); }
+  function sendDeploy(plan) {
+    if (!plan.fixlets.length) { msg('depMsg', 'Nothing is selected.'); return; }
+    if (!plan.computerIds.length) { msg('depMsg', 'Pick at least one target.'); return; }
+    var title = trim($('depName').value) || 'Patch Priority Tiers deployment';
+    var sc = schedule();
+    if (sc.error) { msg('depMsg', sc.error); return; }
+    $('btnDepGo').disabled = true; $('depMsg').innerHTML = '<div class="muted">Creating the deployment...</div>';
+    uiPost('/bfprox/v2/deployment/createMultipleActionGroup', {
+      title: title,
+      fixlets: plan.fixlets.map(function (f) { return { action: f.action, fixletId: f.fixletId, sitename: f.sitename }; }),
+      computerIds: plan.computerIds,
+      mimefield: [],
+      settings: sc.settings,
+      tags: []
+    }).then(function (res) {
+      $('btnDepGo').disabled = false;
+      var b = res.body || {}, d = b.data || {};
+      if (res.status >= 200 && res.status < 300) {
+        var id = d.id || d.ID || d.actionId || d.ActionID || (d.Action && (d.Action.ID || d.Action.id)) || '';
+        $('depMsg').innerHTML = '<div class="ok"><b>Deployment created' + (id ? ' (ID ' + esc(id) + ')' : '') + '.</b> Follow it in the BigFix UI under Deployments.</div>';
+        $('btnDepGo').style.display = 'none';
+        selected = {}; renderItems();
+      } else {
+        $('depMsg').innerHTML = '<div class="warn"><b>BigFix refused the deployment (HTTP ' + res.status + '):</b> ' + esc(b.message || (d && d.errorMessage) || JSON.stringify(b).slice(0, 300)) + '</div>';
+      }
+    }).catch(function (e) { $('btnDepGo').disabled = false; msg('depMsg', 'The deployment request failed: ' + e.message); });
+  }
+
+  // ---------- baseline (Console only) ----------
+  function cdata(s) { return '<![CDATA[' + String(s).split(END).join(']]' + ']]' + '><![CDATA[' + '>') + END; }
+  function xa(s) { return esc(s).replace(/'/g, '&apos;'); }
+  function selectedItems() {
+    var pool = data.items.concat(CHECKS.state === 'done' ? checkItems() : []);
+    return pool.filter(function (i) { return selected[i.key]; });
+  }
+  function updateBlCount() {
+    var n = selectedItems().length;
+    if ($('selCount')) $('selCount').innerHTML = n ? n + ' selected' : '';
+    if ($('blCount')) $('blCount').innerHTML = n + ' item(s) selected';
+  }
+  function fixletParts(siteName, fixletId) {
+    var rel = '(name of it & "|F|" & url of site of it & "|F|" & (id of it as string) & "|F|" & (content id of default action of it | "") & "|F|" & ' +
+      'concatenation "|A|" of (content id of it & "|S|" & script type of it & "|S|" & script of it) of actions of it & "|F|" & ' +
+      'concatenation "|R|" of relevance clauses of it) of bes fixlets whose (id of it = ' + parseInt(fixletId, 10) + ' and name of site of it = ' + relStr(siteName) + ')';
+    var raw = evalRel(rel);
+    if (!raw) return null;
+    var f = raw.split('^^')[0].split('|F|');
+    if (f.length < 6 || !f[4]) return null;
+    var actions = f[4].split('|A|').map(function (a) { var p = a.split('|S|'); return { id: p[0], type: p[1], script: p.slice(2).join('|S|') }; });
+    var act = actions.filter(function (a) { return a.id === f[3]; })[0] || actions[0];
+    var clauses = f[5] ? f[5].split('|R|') : ['true'];
+    return { name: f[0], url: f[1], id: f[2], act: act, clauses: clauses };
+  }
+  function componentXml(siteName, fixletId) {
+    var p = fixletParts(siteName, fixletId);
+    if (!p) return null;
+    var f = [p.name, p.url, p.id], act = p.act, clauses = p.clauses;
+    return '<BaselineComponent Name="' + xa(f[0]) + '" IncludeInRelevance="true" SourceSiteURL="' + xa(f[1]) + '" SourceID="' + xa(f[2]) + '" ActionName="' + xa(act.id) + '">\n' +
+      '<ActionScript MIMEType="' + xa(act.type) + '">' + cdata(act.script) + '</ActionScript>\n' +
+      '<SuccessCriteria Option="OriginalRelevance"></SuccessCriteria>\n' +
+      clauses.map(function (r) { return '<Relevance>' + cdata(r) + '</Relevance>'; }).join('\n') + '\n</BaselineComponent>';
+  }
+  // Console only: one Multiple Action Group with a member action per selected Fixlet, targeted at the selected systems.
+  // ImportXML opens the Console's Take Action dialog so the operator reviews it before anything is deployed.
+  function takeAction() {
+    var items = selectedItems();
+    if (!items.length) { msg('actMsg', 'Select at least one item in the Open items table.'); return; }
+    var seen = {}, members = [], skipped = [], comps = {};
+    items.forEach(function (i) {
+      comps[i.sys.id] = true;
+      var k = i.site + '|' + i.fixletId;
+      if (seen[k]) return; seen[k] = true;
+      var p = null;
+      try { p = fixletParts(i.site, i.fixletId); } catch (e) { p = null; }
+      if (!p) { skipped.push(i.fixlet); return; }
+      members.push('<MemberAction>\n<Title>' + esc(p.name) + '</Title>\n<Relevance>' + cdata(p.clauses.map(function (c) { return '(' + c + ')'; }).join(' AND ')) + '</Relevance>\n' +
+        '<ActionScript MIMEType="' + xa(p.act.type) + '">' + cdata(p.act.script) + '</ActionScript>\n<SuccessCriteria Option="OriginalRelevance"></SuccessCriteria>\n' +
+        '<IncludeInGroupRelevance>true</IncludeInGroupRelevance>\n</MemberAction>');
+    });
+    if (!members.length) { msg('actMsg', 'None of the selected Fixlets has an action to deploy.'); return; }
+    var title = 'Patch Priority Tiers - ' + members.length + ' Fixlet(s) - ' + new Date().toISOString().substring(0, 10);
+    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<BES xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="BES.xsd">\n<MultipleActionGroup>\n' +
+      '<Title>' + esc(title) + '</Title>\n<Relevance>true</Relevance>\n' + members.join('\n') + '\n<Target>\n' +
+      Object.keys(comps).map(function (c) { return '<ComputerID>' + esc(c) + '</ComputerID>'; }).join('\n') + '\n</Target>\n</MultipleActionGroup>\n</BES>';
+    var note = members.length + ' Fixlet(s) on ' + Object.keys(comps).length + ' system(s).' + (skipped.length ? ' Skipped (no action): ' + skipped.join(', ') + '.' : '');
+    try {
+      window.ImportXML(xml);
+      msg('actMsg', note + ' Review the targets and settings in the Take Action dialog, then click OK to deploy.');
+    } catch (e) {
+      msg('actMsg', note + ' Could not open the Take Action dialog: ' + e.message);
+    }
+    return xml;
+  }
+  function createBaseline() {
+    var cfg = loadConfig(), items = selectedItems();
+    if (!items.length) { msg('blMsg', 'Select at least one item in the Open items table.'); return; }
+    var seen = {}, comps = [], skipped = [], tiers = {};
+    items.forEach(function (i) {
+      tiers[i.sys.tier.value] = true;
+      var k = i.site + '|' + i.fixletId;
+      if (seen[k]) return; seen[k] = true;
+      var x = null;
+      try { x = componentXml(i.site, i.fixletId); } catch (e) { x = null; }
+      if (x) comps.push(x); else skipped.push(i.fixlet);
+    });
+    if (!comps.length) { msg('blMsg', 'None of the selected Fixlets has an action to add.'); return; }
+    var name = trim($('blName').value) || ('Patch Priority Tiers - ' + new Date().toISOString().substring(0, 10));
+    var rel = 'true';
+    if ($('blTarget').checked) {
+      rel = Object.keys(tiers).map(function (v) {
+        return 'exists settings whose (name of it = ' + relStr(cfg.settingName) + ' and value of it = ' + relStr(v) + ') of client';
+      }).join(' or ');
+    }
+    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<BES xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="BES.xsd">\n<Baseline>\n' +
+      '<Title>' + esc(name) + '</Title>\n<Description>' + cdata('Created by the Patch Priority Tiers dashboard from ' + comps.length + ' Fixlet(s).') + '</Description>\n' +
+      '<Relevance>' + cdata(rel) + '</Relevance>\n<BaselineComponentCollection>\n<BaselineComponentGroup>\n' + comps.join('\n') +
+      '\n</BaselineComponentGroup>\n</BaselineComponentCollection>\n</Baseline>\n</BES>';
+    $('blOut').value = xml;
+    var site = trim($('blSite').value), note = comps.length + ' component(s) built.' + (skipped.length ? ' Skipped (no action): ' + skipped.join(', ') + '.' : '');
+    try {
+      if (site && typeof window.ImportXMLToSite === 'function') window.ImportXMLToSite(xml, site);
+      else if (typeof window.ImportXML === 'function') window.ImportXML(xml);
+      else { msg('blMsg', note + ' The import function is not available here. Save the XML below as a .bes file and import it.'); return; }
+      msg('blMsg', note + ' Finish creating the baseline in the dialog that opens. If no dialog opens, save the XML below as a .bes file and import it.');
+    } catch (e) {
+      msg('blMsg', note + ' Import failed: ' + e.message + '. Save the XML below as a .bes file and import it.');
+    }
+  }
+
+  // ---------- wire up ----------
+  if (inConsole) $('ppt').className = 'in-console';
+  applyTheme(loadTheme());
+  $('fltGroup').onchange = function () { setGroup(this.value); };
+  $('btnFocus').onclick = function () { if (trim($('focusText').value)) setFocus($('focusText').value); };
+  $('btnFocusClr').onclick = function () { $('focusText').value = ''; setTerms([]); fillFocusList(); };
+  $('focusText').onkeydown = function (e) { if (e.key === 'Enter' && trim(this.value)) setFocus(this.value); };
+  $('focusText').oninput = fillFocusList;
+  ['focusList', 'focusSel'].forEach(function (id) {
+    $(id).onchange = function (e) { var t = e.target.getAttribute && e.target.getAttribute('data-term'); if (t) toggleTerm(t, e.target.checked); };
+  });
+  $('ppt').addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== this && !(el.getAttribute && el.getAttribute('data-drill'))) el = el.parentNode;
+    if (!el || el === this) return;
+    try { doDrill(JSON.parse(el.getAttribute('data-drill'))); } catch (err) { console.error(err); }
+  });
+  // Minimized sections are remembered per viewer.
+  var SEC_KEY = 'patchPriorityTiersMinimized', secMin = {};
+  try { secMin = JSON.parse(window.localStorage.getItem(SEC_KEY) || '{}') || {}; } catch (e) { secMin = {}; }
+  var secs = Array.prototype.slice.call(document.querySelectorAll('#ppt .sec'));
+  function applySec(el) {
+    var min = !!secMin[el.getAttribute('data-sec')];
+    el.className = 'sec' + (min ? ' min' : '');
+    el.querySelector('.tog').setAttribute('aria-expanded', min ? 'false' : 'true');
+  }
+  function saveSec() { try { window.localStorage.setItem(SEC_KEY, JSON.stringify(secMin)); } catch (e) { /* blocked */ } }
+  secs.forEach(function (el) {
+    var key = el.getAttribute('data-sec'), flip = function () { secMin[key] = !secMin[key]; applySec(el); saveSec(); };
+    el.querySelector('.tog').onclick = flip; el.querySelector('.sechead h3').onclick = flip;
+    applySec(el);
+  });
+  $('secAllMin').onclick = function () { secs.forEach(function (el) { if (el.getAttribute('data-sec') !== 'summary') secMin[el.getAttribute('data-sec')] = true; applySec(el); }); saveSec(); };
+  $('secAllMax').onclick = function () { secMin = {}; secs.forEach(applySec); saveSec(); };
+  $('btnTheme').onclick = function () {
+    var t = $('ppt').getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { window.localStorage.setItem(THEME_KEY, t); } catch (e) { /* blocked */ }
+    applyTheme(t);
+  };
+  $('btnCfg').onclick = function () {
+    var p = $('cfg');
+    if (p.style.display === 'block') { p.style.display = 'none'; return; }
+    fillForm(loadConfig()); msg('cfgMsg', ''); $('cfgOut').value = ''; p.style.display = 'block';
+  };
+  $('btnAddRow').onclick = function () { addRow(); };
+  $('btnAddFw').onclick = function () { addFw(); };
+  $('btnAddAg').onclick = function () { addAg(); };
+  $('btnSave').onclick = function () {
+    var c = readForm(), err = validate(c);
+    if (err) { msg('cfgMsg', err); return; }
+    msg('cfgMsg', saveConfig(c) ? 'Saved in this browser.' : 'Saving is blocked here. Use Export settings for all users instead.');
+    CHECKS = { state: 'none', rows: [], error: '' };
+    if (ui.ok) uiRefreshLive(c).then(render); else render();
+  };
+  $('btnReset').onclick = function () { clearSaved(); fillForm(loadConfig()); msg('cfgMsg', 'Reset to the shared settings, or the defaults if none are set.'); render(); };
+  $('btnExport').onclick = function () {
+    var c = readForm(), err = validate(c);
+    if (err) { msg('cfgMsg', err); return; }
+    $('cfgOut').value = '<script id="sharedConfig" type="application/json">' + JSON.stringify(c) + '</' + 'script>\n' +
+      '<textarea id="dataChecks" style="display:none"><' + '?Relevance ' + checksRel(c.checks) + ' ?' + '></textarea>';
+    msg('cfgMsg', 'In the Editor, replace the line that starts with <script id="sharedConfig" and the line that starts with <textarea id="dataChecks" with these two lines, then click View report and Save Report.');
+  };
+  $('btnAlert').onclick = function () {
+    var c = readForm(), err = validate(c);
+    if (err) { msg('cfgMsg', err); return; }
+    var html = buildAlert(c);
+    if (!html) { msg('cfgMsg', 'Tick Alert on at least one tier.'); return; }
+    $('cfgOut').value = html;
+    msg('cfgMsg', 'Copy this text into a new Web Reports custom report.');
+  };
+  $('btnBl').onclick = function () {
+    var p = $('bl');
+    if (/\bopen\b/.test(p.className)) { p.className = 'panel console-only'; p.style.display = 'none'; return; }
+    p.className = 'panel console-only open'; p.style.display = 'block'; updateBlCount();
+  };
+  $('btnBlCreate').onclick = createBaseline;
+  $('btnAct').onclick = function () { if (inConsole) takeAction(); else if (ui.ok) openDeploy(); };
+  $('btnDepReview').onclick = reviewDeploy;
+  $('btnDepGo').onclick = doDeploy;
+  $('btnDepCancel').onclick = function () { $('dep').style.display = 'none'; };
+  ['depEnd', 'depStartAt', 'depEndAt', 'depUtc', 'tgSel', 'tgTier', 'tgGroup', 'tgPick'].forEach(function (id) { $(id).onchange = reviewDeploy; });
+  $('tgGroupSel').onchange = function () { $('tgGroup').checked = !!this.value; reviewDeploy(); };
+  $('tgSearch').oninput = renderPickList;
+  Array.prototype.forEach.call(document.querySelectorAll('#ppt input[name="depStartMode"], #ppt input[name="depEndMode"]'), function (r) { r.onchange = reviewDeploy; });
+  $('btnBl2').onclick = function () { var p = $('bl'); p.className = 'panel console-only open'; p.style.display = 'block'; updateBlCount(); p.scrollIntoView && p.scrollIntoView(); };
+  function doSearch() { query = trim($('fltText').value).toLowerCase(); showAll = false; renderSystems(); renderItems(); }
+  $('btnSearch').onclick = doSearch;
+  $('fltText').onkeydown = function (e) { if ((e || window.event).keyCode === 13) doSearch(); };
+  $('btnClear').onclick = function () { $('fltText').value = ''; doSearch(); };
+  $('btnSelOver').onclick = function () { shownItems().forEach(function (i) { selected[i.key] = true; }); renderItems(); };
+  $('btnSelNone').onclick = function () { selected = {}; renderItems(); };
+  ['swShow', 'swTier', 'swName'].forEach(function (id) { $(id).onchange = renderSoftware; });
+  ['fltTier', 'fltStatus', 'fltType', 'fltSys', 'fltRestart'].forEach(function (id) { $(id).onchange = function () { showAll = false; renderItems(); }; });
+
+  render();
+  uiInit();
+})();
+</script>
+
+]]></HTML>
+    </Page>
+  </Wizard>
+</BES>

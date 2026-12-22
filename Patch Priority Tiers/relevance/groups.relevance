@@ -1,0 +1,1 @@
+concatenation "^^" of (id of it as string & "~~" & name of it & "~~" & concatenation ";" of (id of it as string) of members of it) of bes computer groups whose (exists members of it)

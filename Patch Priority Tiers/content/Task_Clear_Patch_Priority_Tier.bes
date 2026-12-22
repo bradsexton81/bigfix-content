@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BES xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="BES.xsd">
+  <Task>
+    <Title>Clear Patch Priority Tier</Title>
+    <Description><![CDATA[<p>Removes the _Custom_PatchTier client setting.</p>]]></Description>
+    <Relevance><![CDATA[(if exists property "in proxy agent context" then not in proxy agent context else true)]]></Relevance>
+    <Relevance><![CDATA[exists settings whose (name of it = "_Custom_PatchTier") of client]]></Relevance>
+    <Category>Patch Priority Tiers</Category>
+    <Source>Internal</Source>
+    <SourceID></SourceID>
+    <SourceReleaseDate>2026-12-22</SourceReleaseDate>
+    <SourceSeverity></SourceSeverity>
+    <CVENames></CVENames>
+    <SANSID></SANSID>
+    <Domain>BESC</Domain>
+    <DefaultAction ID="Action1">
+      <Description>
+        <PreLink>Click </PreLink>
+        <Link>here</Link>
+        <PostLink> to clear the tier.</PostLink>
+      </Description>
+      <ActionScript MIMEType="application/x-Fixlet-Windows-Shell"><![CDATA[setting delete "_Custom_PatchTier" on "{now}" for client]]></ActionScript>
+    </DefaultAction>
+  </Task>
+</BES>
