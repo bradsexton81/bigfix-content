@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BES xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="BES.xsd">
+  <Analysis>
+    <Title>Patch Priority Tiers</Title>
+    <Description><![CDATA[<p>Used by the Patch Priority Tiers report. <b>Patch Priority Tiers</b> reports every client setting whose name starts with _Custom, as name=value. The CrowdStrike Falcon and Microsoft Defender properties are example software checks that report Running, Installed - not running or Not installed. The report can check any property in any analysis.</p>]]></Description>
+    <Relevance><![CDATA[(if exists property "in proxy agent context" then not in proxy agent context else true)]]></Relevance>
+    <Source>Internal</Source>
+    <SourceReleaseDate>2026-12-22</SourceReleaseDate>
+    <Domain>BESC</Domain>
+    <Property Name="Patch Priority Tiers" ID="1" EvaluationPeriod="PT1H"><![CDATA[(name of it & "=" & (value of it | "")) of settings whose (name of it as lowercase starts with "_custom") of client]]></Property>
+    <Property Name="Patch Priority Tiers - CrowdStrike Falcon" ID="2" EvaluationPeriod="PT1H"><![CDATA[(if (name of operating system as lowercase starts with "win") then (if exists service "CSFalconService" then (if (state of service "CSFalconService" as lowercase = "running") then "Running" else "Installed - not running") else "Not installed") else if (name of operating system as lowercase starts with "mac") then (if exists folder "/Applications/Falcon.app" then (if exists processes whose (name of it as lowercase contains "falcon") then "Running" else "Installed - not running") else "Not installed") else (if exists file "/opt/CrowdStrike/falconctl" then (if exists processes whose (name of it as lowercase = "falcon-sensor") then "Running" else "Installed - not running") else "Not installed")) | "Unknown"]]></Property>
+    <Property Name="Patch Priority Tiers - Microsoft Defender" ID="3" EvaluationPeriod="PT1H"><![CDATA[(if (name of operating system as lowercase starts with "win") then (if exists service "WinDefend" then (if (state of service "WinDefend" as lowercase = "running") then "Running" else "Installed - not running") else "Not installed") else if (name of operating system as lowercase starts with "mac") then (if exists folder "/Applications/Microsoft Defender.app" then (if exists processes whose (name of it as lowercase = "wdavdaemon") then "Running" else "Installed - not running") else "Not installed") else (if exists file "/opt/microsoft/mdatp/sbin/wdavdaemon" then (if exists processes whose (name of it as lowercase = "wdavdaemon") then "Running" else "Installed - not running") else "Not installed")) | "Unknown"]]></Property>
+  </Analysis>
+</BES>
