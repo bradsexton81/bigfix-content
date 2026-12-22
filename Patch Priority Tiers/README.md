@@ -74,7 +74,7 @@ Checks that share a **Group** pass when any one of them passes, for example Crow
 
 The analysis ships two example properties, *Patch Priority Tiers - CrowdStrike Falcon* and *Patch Priority Tiers - Microsoft Defender*. Their detection relevance (service names, paths and process names) is an example; check it against the vendors' documentation.
 
-In the BigFix UI and Web Reports, the report only has data for the properties saved in its code. After you add or change a check, click **Export settings for all users** and replace the two lines it describes in the Editor, then save the report. The report shows a warning when a check isn't in its data yet. The Console dashboard reads the properties live.
+In the BigFix UI and Web Reports, the report only has data for the properties saved in its code. After you add or change a check, click **Export report with these settings**, copy the whole output, select all the old code in the Editor, paste over it, then save the report. The report shows a warning when a check isn't in its data yet. The Console dashboard reads the properties live.
 
 ## Deploying from the report
 
@@ -123,6 +123,7 @@ The version shows next to the title in the report. Re-paste the report code when
 
 | Version | Changes |
 | --- | --- |
+| v2.22 (2026-12-22) | **Export report with these settings** (was Export settings for all users) now writes the whole report, or in the Console the whole .ojo file, with your settings built in, so it replaces the old code in one paste |
 | v2.21 (2026-12-22) | Console baselines now show as synchronized with their source Fixlets: component relevance uses the Console's own nesting of the Fixlet's clauses |
 | v2.20 (2026-12-22) | Console baseline import fixed: each component now has one Relevance element (the Fixlet's clauses joined with AND), as BES.xsd requires |
 | v2.19 (2026-12-22) | Console dashboard works with the Console's Internet Explorer engine: asks for the newest document mode, light theme with plain colors, flex layout fallbacks, a Promise stand-in, and a message if the Console uses an old mode |
