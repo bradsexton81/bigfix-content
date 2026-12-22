@@ -123,6 +123,7 @@ The version shows next to the title in the report. Re-paste the report code when
 
 | Version | Changes |
 | --- | --- |
+| v2.23 (2026-12-22) | Deploy fix: Fixlets with no default action (most KEV Fixlets) now deploy their first action, for example "Action 1", instead of a non-existent "Action1" that BigFix refused with HTTP 500 |
 | v2.22 (2026-12-22) | **Export report with these settings** (was Export settings for all users) now writes the whole report, or in the Console the whole .ojo file, with your settings built in, so it replaces the old code in one paste |
 | v2.21 (2026-12-22) | Console baselines now show as synchronized with their source Fixlets: component relevance uses the Console's own nesting of the Fixlet's clauses |
 | v2.20 (2026-12-22) | Console baseline import fixed: each component now has one Relevance element (the Fixlet's clauses joined with AND), as BES.xsd requires |
