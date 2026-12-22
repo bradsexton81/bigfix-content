@@ -123,6 +123,7 @@ The version shows next to the title in the report. Re-paste the report code when
 
 | Version | Changes |
 | --- | --- |
+| v2.19 (2026-12-22) | Console dashboard works with the Console's Internet Explorer engine: asks for the newest document mode, light theme with plain colors, flex layout fallbacks, a Promise stand-in, and a message if the Console uses an old mode |
 | v2.18 (2026-12-22) | Clicking a tier card opens that tier's open items; Systems and Open items always stay on the same tier after any drill |
 | v2.17 (2026-12-22) | Tier chips in the tracking box open that tier's open items; "past deadline" opens only the overdue ones |
 | v2.16 (2026-12-22) | Track several CVEs or patches at once: search, tick the CVEs you want (each shows systems exposed and fixed), or add patch-name text |

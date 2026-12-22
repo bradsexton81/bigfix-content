@@ -6,16 +6,31 @@
     <DefaultPage>Page1</DefaultPage>
     <Page Name="Page1" DocType="HTML5">
       <Title>Patch Priority Tiers</Title>
+      <Head><![CDATA[<meta http-equiv="X-UA-Compatible" content="IE=edge">]]></Head>
       <HTML><![CDATA[
-<!-- Patch Priority Tiers Dashboard v2.18 (2026-12-22) - BigFix reference example -->
+<style>
+  /* Internet Explorer 11 layout fallbacks for the BigFix Console */
+  #ppt .kpis, #ppt .cards, #ppt .sla { display: flex; flex-wrap: wrap; }
+  #ppt .kpis > .kpi { flex: 1 1 170px; margin: 0 12px 12px 0; }
+  #ppt .cards > .card { flex: 1 1 270px; margin: 0 14px 14px 0; }
+  #ppt .sla > * { flex: 1 1 0px; margin-right: 8px; }
+  #ppt .chart .row { display: flex; align-items: center; }
+  #ppt .chart .row > * { margin-right: 10px; }
+  #ppt .chart .row > :first-child { width: 110px; flex: none; }
+  #ppt .chart .row > .track { flex: 1 1 auto; }
+  #ppt .hero > *, #ppt .sechead > *, #ppt .filters > *, #ppt .scopebar > *, #ppt .legend > *, #ppt .card .top > *,
+  #ppt .selbar > *, #ppt .fchips > *, #ppt .focuslist label > * { margin-right: 8px; }
+  #ppt .bar > *, #ppt .chart .track > * { margin-right: 2px; }
+</style>
+<!-- Patch Priority Tiers Dashboard v2.19 (2026-12-22) - BigFix reference example -->
 <style>
   #ppt {
     --bg: #f4f6fb; --surface: #ffffff; --surface-2: #f0f3f9; --ink: #191919; --ink-2: #5f6673; --line: #e2e6ee; --axis: #c2c2c2;
     --accent: #3b5bdb; --accent-2: #7048e8; --glow: rgba(59, 91, 219, 0.10); --input: #ffffff;
     --s1: #257de0; --s2: #f47230; --s3: #00b894;
     --crit: #dc3c3d; --serious: #f18a59; --warn: #fbb315; --good: #0aac23; --track: #257de0;
-    font-family: "Segoe UI", "HCLTech Roobert", Arial, sans-serif; font-size: 13px; color: var(--ink);
-    background: var(--bg); padding: 16px; border-radius: 12px;
+    font-family: "Segoe UI", "HCLTech Roobert", Arial, sans-serif; font-size: 13px; color: #191919;
+    background: #f4f6fb; padding: 16px; border-radius: 12px;
   }
   #ppt[data-theme="dark"] {
     --bg: #0b0d12; --surface: #161a22; --surface-2: #1d222c; --ink: #eef1f6; --ink-2: #9aa3b2; --line: #2a303c; --axis: #474747;
@@ -24,92 +39,92 @@
   }
   #ppt * { box-sizing: border-box; }
   #ppt .hero { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 18px 20px; border-radius: 12px;
-    background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%); color: #fff; box-shadow: 0 8px 28px var(--glow); }
+    background: linear-gradient(120deg, #3b5bdb 0%, #7048e8 100%); color: #fff; box-shadow: 0 8px 28px rgba(59, 91, 219, 0.10); }
   #ppt .hero h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 0.2px; }
   #ppt .hero .ver { font-size: 12px; font-weight: 600; padding: 2px 8px; margin-left: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); vertical-align: middle; }
   #ppt .hero .tag { opacity: 0.85; font-size: 12px; margin-top: 2px; }
   #ppt .hero button { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
   #ppt .hero button:hover { background: rgba(255, 255, 255, 0.28); }
-  #ppt button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; }
-  #ppt button:hover { border-color: var(--accent); }
-  #ppt button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  #ppt input, #ppt select { font: inherit; color: var(--ink); background: var(--input); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  #ppt button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e6ee; background: #f0f3f9; color: #191919; cursor: pointer; }
+  #ppt button:hover { border-color: #3b5bdb; }
+  #ppt button.primary { background: #3b5bdb; border-color: #3b5bdb; color: #fff; }
+  #ppt input, #ppt select { font: inherit; color: #191919; background: #ffffff; border: 1px solid #e2e6ee; border-radius: 6px; padding: 4px 6px; }
   #ppt h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 600; }
-  #ppt .muted { color: var(--ink-2); }
+  #ppt .muted { color: #5f6673; }
   #ppt .focuspick { margin: 8px 0 0; }
-  #ppt .focuslist { display: none; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-top: 6px; padding: 4px 8px; }
+  #ppt .focuslist { display: none; max-height: 260px; overflow: auto; border: 1px solid #e2e6ee; border-radius: 8px; background: #ffffff; margin-top: 6px; padding: 4px 8px; }
   #ppt .focuslist.open { display: block; }
-  #ppt .focuslist label { display: flex; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--surface-2); cursor: pointer; }
-  #ppt .focuslist .cnt { margin-left: auto; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
-  #ppt .fsel { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--accent); border-radius: 999px; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 12px; }
-  #ppt .focusbox { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px; }
+  #ppt .focuslist label { display: flex; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid #f0f3f9; cursor: pointer; }
+  #ppt .focuslist .cnt { margin-left: auto; font-size: 11px; color: #5f6673; white-space: nowrap; }
+  #ppt .fsel { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #3b5bdb; border-radius: 999px; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 12px; }
+  #ppt .focusbox { background: #ffffff; border: 2px solid #3b5bdb; border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px; }
   #ppt .focusbox .fhead { font-size: 15px; margin-bottom: 4px; }
-  #ppt .focusbox .big { font-size: 22px; font-weight: 700; color: var(--accent); }
-  #ppt .focusbox .bad { color: var(--crit); font-weight: 600; }
+  #ppt .focusbox .big { font-size: 22px; font-weight: 700; color: #3b5bdb; }
+  #ppt .focusbox .bad { color: #dc3c3d; font-weight: 600; }
   #ppt .fchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
-  #ppt .fchip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--surface-2); cursor: pointer; }
+  #ppt .fchip { border: 1px solid #e2e6ee; border-radius: 999px; padding: 4px 10px; background: #f0f3f9; cursor: pointer; }
   #ppt .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
-  #ppt .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; overflow: hidden; }
-  #ppt .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--k, var(--accent)); }
+  #ppt .kpi { background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 12px 14px; position: relative; overflow: hidden; }
+  #ppt .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #3b5bdb; }
   #ppt .kpi .v { font-size: 28px; font-weight: 600; line-height: 1.15; }
-  #ppt .kpi .l { color: var(--ink-2); font-size: 12px; }
+  #ppt .kpi .l { color: #5f6673; font-size: 12px; }
   #ppt .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin: 12px 0; }
-  #ppt .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 18px var(--glow); }
+  #ppt .card { background: #ffffff; border: 1px solid #e2e6ee; border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(59, 91, 219, 0.10); }
   #ppt .card .top { display: flex; gap: 14px; align-items: center; }
   #ppt .card .name { font-size: 15px; font-weight: 600; }
   #ppt .ring { flex: none; }
   #ppt .ring circle { transition: stroke-dasharray 0.9s ease; }
-  #ppt .stat { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 5px 0; }
+  #ppt .stat { display: flex; justify-content: space-between; border-top: 1px solid #e2e6ee; padding: 5px 0; }
   #ppt .bar { display: flex; gap: 2px; height: 10px; margin: 10px 0 6px; }
   #ppt .bar span { display: block; height: 100%; border-radius: 4px; transition: width 0.8s ease; }
-  #ppt .bar.empty { background: var(--surface-2); border-radius: 4px; }
-  #ppt .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink-2); font-size: 12px; margin: 6px 0; }
+  #ppt .bar.empty { background: #f0f3f9; border-radius: 4px; }
+  #ppt .legend { display: flex; flex-wrap: wrap; gap: 14px; color: #5f6673; font-size: 12px; margin: 6px 0; }
   #ppt .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-  #ppt .c-over { background: var(--crit); } #ppt .c-risk { background: var(--serious); } #ppt .c-soon { background: var(--warn); }
-  #ppt .c-ok { background: var(--track); } #ppt .c-clean { background: var(--good); }
-  #ppt .panelbox { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+  #ppt .c-over { background: #dc3c3d; } #ppt .c-risk { background: #f18a59; } #ppt .c-soon { background: #fbb315; }
+  #ppt .c-ok { background: #257de0; } #ppt .c-clean { background: #0aac23; }
+  #ppt .panelbox { background: #ffffff; border: 1px solid #e2e6ee; border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
   #ppt .chart .row { display: grid; grid-template-columns: 110px 1fr 50px; align-items: center; gap: 10px; margin: 8px 0; }
   #ppt .chart .track { display: flex; gap: 2px; height: 16px; }
   #ppt .chart .track span { display: block; height: 100%; border-radius: 4px; transition: width 0.8s ease; }
-  #ppt .tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  #ppt .tablewrap { overflow-x: auto; background: #ffffff; border: 1px solid #e2e6ee; border-radius: 14px; }
   #ppt table { border-collapse: collapse; width: 100%; }
-  #ppt table, #ppt th, #ppt td, #ppt input, #ppt select, #ppt button, #ppt textarea { color: var(--ink); font-size: 13px; font-family: inherit; }
+  #ppt table, #ppt th, #ppt td, #ppt input, #ppt select, #ppt button, #ppt textarea { color: #191919; font-size: 13px; font-family: inherit; }
   #ppt .chip, #ppt .pill { font-size: 12px; }
   #ppt #itemRows td:nth-child(2), #ppt #itemRows td:nth-child(3), #ppt #sysRows td:first-child { white-space: nowrap; }
   #ppt #itemRows td:nth-child(7) { min-width: 340px; }
   #ppt #itemRows td:nth-child(8) { max-width: 260px; }
-  #ppt th, #ppt td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-  #ppt th { background: var(--surface-2); color: var(--ink-2); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
-  #ppt tbody tr:hover td { background: var(--surface-2); }
+  #ppt th, #ppt td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e6ee; }
+  #ppt th { background: #f0f3f9; color: #5f6673; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+  #ppt tbody tr:hover td { background: #f0f3f9; }
   #ppt .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
   #ppt .pill.c-soon { color: #0b0b0b; }
-  #ppt .chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 4px 0; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); font-size: 12px; white-space: nowrap; }
-  #ppt .chip.bad { border-color: var(--crit); }
-  #ppt .chip.good { border-color: var(--good); }
-  #ppt .chip .mini { display: inline-block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  #ppt .chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 4px 0; padding: 2px 8px; border-radius: 999px; border: 1px solid #e2e6ee; background: #f0f3f9; font-size: 12px; white-space: nowrap; }
+  #ppt .chip.bad { border-color: #dc3c3d; }
+  #ppt .chip.good { border-color: #0aac23; }
+  #ppt .chip .mini { display: inline-block; width: 40px; height: 5px; border-radius: 3px; background: #e2e6ee; overflow: hidden; }
   #ppt .chip .mini i { display: block; height: 100%; }
-  #ppt .warn { background: rgba(241, 138, 89, 0.12); border: 1px solid var(--serious); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
-  #ppt .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; display: none; }
+  #ppt .warn { background: rgba(241, 138, 89, 0.12); border: 1px solid #f18a59; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  #ppt .panel { background: #ffffff; border: 1px solid #e2e6ee; border-radius: 14px; padding: 14px 16px; margin: 12px 0; display: none; }
   #ppt .panel table { width: auto; }
   #ppt .panel td, #ppt .panel th { padding: 5px 6px; }
   #ppt .panel h4 { margin: 16px 0 6px; }
-  #ppt textarea.out { width: 100%; height: 150px; font-family: Consolas, monospace; font-size: 12px; color: var(--ink); background: var(--input); border: 1px solid var(--line); border-radius: 8px; }
-  #ppt a.sys { cursor: pointer; color: var(--accent); text-decoration: none; font-weight: 600; }
+  #ppt textarea.out { width: 100%; height: 150px; font-family: Consolas, monospace; font-size: 12px; color: #191919; background: #ffffff; border: 1px solid #e2e6ee; border-radius: 8px; }
+  #ppt a.sys { cursor: pointer; color: #3b5bdb; text-decoration: none; font-weight: 600; }
   #ppt a.sys:hover, #ppt #itemRows a:hover { text-decoration: underline; }
-  #ppt #itemRows a { color: var(--accent); }
+  #ppt #itemRows a { color: #3b5bdb; }
   #ppt .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 10px; }
   #ppt:not(.in-console) .console-only { display: none !important; }
   #ppt:not(.in-console):not(.ui-api) .pick-only { display: none !important; }
-  #ppt .selbar { display: inline-flex; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
+  #ppt .selbar { display: inline-flex; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 10px; background: #f0f3f9; }
   #ppt table.sched { width: auto; margin: 6px 0 10px; }
   #ppt table.sched td { border: none; padding: 6px 8px 6px 0; }
   #ppt table.sched label { margin-right: 10px; white-space: nowrap; }
   #ppt .scopebar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0 0; }
   #ppt .scopebar select { min-width: 260px; }
-  #ppt .scopeon { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(241, 138, 89, 0.15); border: 1px solid var(--serious); }
-  #ppt.scoped .scopebar select { border: 2px solid var(--serious); }
-  #ppt a.grp { cursor: pointer; color: var(--accent); font-weight: 600; text-decoration: none; }
-  #ppt .meter { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  #ppt .scopeon { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(241, 138, 89, 0.15); border: 1px solid #f18a59; }
+  #ppt.scoped .scopebar select { border: 2px solid #f18a59; }
+  #ppt a.grp { cursor: pointer; color: #3b5bdb; font-weight: 600; text-decoration: none; }
+  #ppt .meter { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: #e2e6ee; vertical-align: middle; margin-right: 6px; overflow: hidden; }
   #ppt .meter i { display: block; height: 100%; }
   #ppt .sec { margin-top: 18px; }
   #ppt .sechead { display: flex; align-items: center; gap: 8px; }
@@ -119,33 +134,33 @@
   #ppt .secbody { margin-top: 8px; }
   #ppt .sec.min .secbody { display: none; }
   #ppt .sec.min .tog { transform: rotate(-90deg); }
-  #ppt .slahead { margin: 12px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-2); }
+  #ppt .slahead { margin: 12px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #5f6673; }
   #ppt .sla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  #ppt .slab { border-radius: 10px; padding: 8px 10px; background: var(--surface-2); border-top: 4px solid var(--c); }
-  #ppt .slab.kev { --c: var(--s1); } #ppt .slab.crit { --c: var(--s2); } #ppt .slab.oth { --c: var(--s3); }
+  #ppt .slab { border-radius: 10px; padding: 8px 10px; background: #f0f3f9; border-top-width: 4px; border-top-style: solid; }
+  #ppt .slab.kev { --c: #257de0; border-top-color: #257de0; } #ppt .slab.crit { --c: #f47230; border-top-color: #f47230; } #ppt .slab.oth { --c: #00b894; border-top-color: #00b894; }
   #ppt .slab .n { font-size: 30px; font-weight: 700; line-height: 1.05; }
-  #ppt .slab .u { font-size: 13px; font-weight: 600; margin-left: 4px; color: var(--ink-2); }
+  #ppt .slab .u { font-size: 13px; font-weight: 600; margin-left: 4px; color: #5f6673; }
   #ppt .slab .l { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-  #ppt .slab .o { font-size: 11px; margin-top: 2px; color: var(--crit); font-weight: 600; }
-  #ppt .slab .o.ok0 { color: var(--ink-2); font-weight: 400; }
-  #ppt .deadline { margin: 10px 0 2px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12px; }
-  #ppt .deadline.late { background: rgba(220, 60, 61, 0.12); border-left: 4px solid var(--crit); }
+  #ppt .slab .o { font-size: 11px; margin-top: 2px; color: #dc3c3d; font-weight: 600; }
+  #ppt .slab .o.ok0 { color: #5f6673; font-weight: 400; }
+  #ppt .deadline { margin: 10px 0 2px; padding: 8px 10px; border-radius: 8px; background: #f0f3f9; font-size: 12px; }
+  #ppt .deadline.late { background: rgba(220, 60, 61, 0.12); border-left: 4px solid #dc3c3d; }
   #ppt .drill { cursor: pointer; transition: box-shadow 0.15s, transform 0.15s; }
-  #ppt .kpi.drill:hover, #ppt .slab.drill:hover { box-shadow: 0 0 0 2px var(--accent); transform: translateY(-1px); }
-  #ppt .glink .lnk { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
-  #ppt td.num { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
-  #ppt td.drill:hover { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--accent); }
-  #ppt .stat.drill:hover, #ppt .top.drill:hover { background: var(--surface-2); border-radius: 6px; }
-  #ppt .bar span.drill:hover, #ppt .chart .track span.drill:hover { filter: brightness(1.15); outline: 2px solid var(--accent); }
+  #ppt .kpi.drill:hover, #ppt .slab.drill:hover { box-shadow: 0 0 0 2px #3b5bdb; transform: translateY(-1px); }
+  #ppt .glink .lnk { color: #3b5bdb; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  #ppt td.num { color: #3b5bdb; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  #ppt td.drill:hover { background: #f0f3f9; box-shadow: inset 0 0 0 2px #3b5bdb; }
+  #ppt .stat.drill:hover, #ppt .top.drill:hover { background: #f0f3f9; border-radius: 6px; }
+  #ppt .bar span.drill:hover, #ppt .chart .track span.drill:hover { filter: brightness(1.15); outline: 2px solid #3b5bdb; }
   #ppt .sec.flash .secbody { animation: pptflash 1.2s ease; }
-  @keyframes pptflash { 0% { box-shadow: 0 0 0 3px var(--accent); border-radius: 14px; } 100% { box-shadow: 0 0 0 0 transparent; } }
-  #ppt .ok { background: rgba(10, 172, 35, 0.12); border: 1px solid var(--good); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  @keyframes pptflash { 0% { box-shadow: 0 0 0 3px #3b5bdb; border-radius: 14px; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  #ppt .ok { background: rgba(10, 172, 35, 0.12); border: 1px solid #0aac23; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
 </style>
 
 <div id="ppt" data-theme="light">
   <div class="hero">
     <div>
-      <h2>Patch Priority Tiers <span class="ver">v2.18 (2026-12-22)</span></h2>
+      <h2>Patch Priority Tiers <span class="ver">v2.19 (2026-12-22)</span></h2>
       <div class="tag">Patch cadence, KEV exposure, compliance and required software by system criticality</div>
     </div>
     <div>
@@ -233,7 +248,7 @@
     <div class="sechead"><button type="button" class="tog" aria-expanded="true" title="Minimize or expand">▾</button><h3>Overdue items by tier</h3><span class="secnote muted"></span></div>
     <div class="secbody">
   <div class="panelbox chart">
-    <div class="legend"><span><i class="dot" style="background:var(--s1)"></i>KEV</span><span><i class="dot" style="background:var(--s2)"></i>Critical</span><span><i class="dot" style="background:var(--s3)"></i>Other</span></div>
+    <div class="legend"><span><i class="dot" style="background:#257de0"></i>KEV</span><span><i class="dot" style="background:#f47230"></i>Critical</span><span><i class="dot" style="background:#00b894"></i>Other</span></div>
     <div id="chart"></div>
   </div>
     </div>
@@ -340,6 +355,50 @@
 <textarea id="dataProps" style="display:none"><?Relevance concatenation "^^" of unique values of (((name of source analysis of it | "(Global properties)") & "~~" & name of it) of bes properties whose (not exists source analysis of it or exists activations whose (active flag of it) of source analysis of it)) ?></textarea>
 <textarea id="dataGroups" style="display:none"><?Relevance concatenation "^^" of (id of it as string & "~~" & name of it & "~~" & concatenation ";" of (id of it as string) of members of it) of bes computer groups whose (exists members of it) ?></textarea>
 <script type="text/javascript">
+  // Old Internet Explorer document modes (before IE9) can't run this dashboard. Say so instead of showing an empty page.
+  if (document.documentMode && document.documentMode < 9) {
+    document.write('<div style="border:2px solid #dc3c3d;padding:12px;margin:12px;font:14px Segoe UI,Arial">Patch Priority Tiers needs Internet Explorer 9 or later document mode, but the Console opened it in mode ' + document.documentMode + '. Use the latest PatchPriorityTiers.ojo from GitHub, which asks for the newest mode, or use the BigFix UI Scripted Report.</div>');
+  }
+</script>
+<script type="text/javascript">
+// The BigFix Console shows dashboards with Internet Explorer 11, which has no Promise. A small stand-in.
+if (typeof window.Promise !== 'function') {
+  window.Promise = (function () {
+    function P(fn) {
+      var self = this; self._s = 0; self._q = [];
+      function run(h) {
+        setTimeout(function () {
+          var cb = self._s === 1 ? h.f : h.r;
+          if (typeof cb !== 'function') { (self._s === 1 ? h.res : h.rej)(self._v); return; }
+          try { h.res(cb(self._v)); } catch (e) { h.rej(e); }
+        }, 0);
+      }
+      function settle(st, v) {
+        if (self._s) return;
+        if (st === 1 && v && typeof v.then === 'function') { v.then(function (x) { settle(1, x); }, function (e) { settle(2, e); }); return; }
+        self._s = st; self._v = v;
+        var q = self._q; self._q = [];
+        for (var i = 0; i < q.length; i++) run(q[i]);
+      }
+      self._then = function (f, r) {
+        return new P(function (res, rej) { var h = { f: f, r: r, res: res, rej: rej }; if (self._s) run(h); else self._q.push(h); });
+      };
+      try { fn(function (v) { settle(1, v); }, function (e) { settle(2, e); }); } catch (e) { settle(2, e); }
+    }
+    P.prototype.then = function (f, r) { return this._then(f, r); };
+    P.prototype['catch'] = function (r) { return this._then(null, r); };
+    P.resolve = function (v) { return new P(function (res) { res(v); }); };
+    P.reject = function (e) { return new P(function (res, rej) { rej(e); }); };
+    P.all = function (a) {
+      return new P(function (res, rej) {
+        var out = [], n = a.length;
+        if (!n) { res(out); return; }
+        for (var i = 0; i < a.length; i++) (function (i) { P.resolve(a[i]).then(function (v) { out[i] = v; if (--n === 0) res(out); }, rej); })(i);
+      });
+    };
+    return P;
+  })();
+}
 (function () {
   var REL = {
   "Systems": "concatenation \"^^\" of ((id of it as string) & \"~~\" & name of it & \"~~\" & (concatenation \";\" of values of results (it, bes properties whose (name of it = \"Patch Priority Tiers\"))) & \"~~\" & (concatenation \"@@\" of (name of item 1 of it & \"|\" & (number of results (item 0 of it, fixlets whose (fixlet flag of it) of item 1 of it) whose (relevant flag of it) as string) & \"|\" & (number of fixlets whose (fixlet flag of it) of item 1 of it as string)) of (it, bes sites whose (custom site flag of it or name of it as lowercase contains \"checklist\" or name of it as lowercase contains \"stig\" or name of it as lowercase contains \"nist\" or name of it as lowercase contains \"scap\")) whose (set of subscribed computers of item 1 of it contains item 0 of it))) of bes computers whose (exists values of results (it, bes properties whose (name of it = \"Patch Priority Tiers\")))",
@@ -422,6 +481,7 @@
     return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   }
   function applyTheme(t) {
+    if (inConsole) { t = 'light'; $('btnTheme').style.display = 'none'; }  // the Console's IE engine can't switch themes
     $('ppt').setAttribute('data-theme', t);
     $('btnTheme').innerHTML = t === 'dark' ? '\u2600 Light mode' : '\u263E Dark mode';
   }
@@ -591,7 +651,7 @@
       var e = CVE_INDEX[c], o = Object.keys(e.open).length, f = Object.keys(e.fixed).filter(function (id) { return !e.open[id]; }).length;
       var on = focusTerms.some(function (t) { return t.toUpperCase() === c; });
       return '<label><input type="checkbox" data-term="' + esc(c) + '"' + (on ? ' checked' : '') + '> ' + esc(c) +
-        '<span class="cnt">' + (o ? '<b style="color:var(--crit)">' + o + ' exposed</b>' : '0 exposed') + ' \u00B7 ' + f + ' fixed</span></label>';
+        '<span class="cnt">' + (o ? '<b style="color:#dc3c3d">' + o + ' exposed</b>' : '0 exposed') + ' \u00B7 ' + f + ' fixed</span></label>';
     }).join('') : '<div class="muted">No CVE in your data matches. Click <b>Add typed text</b> to match patch names instead.</div>') +
       (hits.length > shown.length ? '<div class="muted">' + (hits.length - shown.length) + ' more. Keep typing to narrow the list.</div>' : '');
     box.classList.add('open');
@@ -693,12 +753,12 @@
   }
   function ring(pct, label) {
     var r = 30, len = 2 * Math.PI * r, v = pct === null ? 0 : Math.max(0, Math.min(100, pct));
-    var col = pct === null ? 'var(--line)' : v >= 90 ? 'var(--good)' : v >= 70 ? 'var(--warn)' : 'var(--crit)';
+    var col = pct === null ? '#e2e6ee' : v >= 90 ? '#0aac23' : v >= 70 ? '#fbb315' : '#dc3c3d';
     return '<svg class="ring" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="' + esc(label) + '"><title>' + esc(label) + '</title>' +
-      '<circle cx="40" cy="40" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="8"/>' +
+      '<circle cx="40" cy="40" r="' + r + '" fill="none" stroke="#f0f3f9" stroke-width="8"/>' +
       (v > 0 ? '<circle cx="40" cy="40" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" transform="rotate(-90 40 40)" stroke-dasharray="' +
       (len * v / 100).toFixed(1) + ' ' + len.toFixed(1) + '"/>' : '') +
-      '<text x="40" y="45" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">' + (pct === null ? '-' : v + '%') + '</text></svg>';
+      '<text x="40" y="45" text-anchor="middle" font-size="16" font-weight="600" fill="#191919">' + (pct === null ? '-' : v + '%') + '</text></svg>';
   }
   function avgCompliance(sys) {
     var vals = [];
@@ -715,12 +775,12 @@
     var needAgents = sys.filter(function (s) { return s.tier.agents && s.soft.length; });
     var covered = needAgents.filter(function (s) { return !s.agentGap; }).length;
     var k = [
-      { v: sys.length, l: 'Tiered systems', c: 'var(--accent)', d: { to: 'systems' } },
-      { v: overdueItems, l: 'Overdue items (' + ob.KEV + ' KEV)', c: overdueItems ? 'var(--crit)' : 'var(--good)', d: { to: 'items', status: 'Overdue' } },
-      { v: atRisk, l: 'Systems overdue or at risk', c: atRisk ? 'var(--serious)' : 'var(--good)', d: { to: 'systems', status: ['Overdue', 'At risk'] } },
-      { v: comp === null ? '-' : comp + '%', l: 'Avg compliance (tracked tiers)', c: comp === null ? 'var(--line)' : comp >= 90 ? 'var(--good)' : 'var(--serious)', d: { to: 'systems', issue: 'comp' } },
+      { v: sys.length, l: 'Tiered systems', c: '#3b5bdb', d: { to: 'systems' } },
+      { v: overdueItems, l: 'Overdue items (' + ob.KEV + ' KEV)', c: overdueItems ? '#dc3c3d' : '#0aac23', d: { to: 'items', status: 'Overdue' } },
+      { v: atRisk, l: 'Systems overdue or at risk', c: atRisk ? '#f18a59' : '#0aac23', d: { to: 'systems', status: ['Overdue', 'At risk'] } },
+      { v: comp === null ? '-' : comp + '%', l: 'Avg compliance (tracked tiers)', c: comp === null ? '#e2e6ee' : comp >= 90 ? '#0aac23' : '#f18a59', d: { to: 'systems', issue: 'comp' } },
       { v: needAgents.length ? Math.round(100 * covered / needAgents.length) + '%' : '-', l: 'Required software in place (' + covered + ' of ' + needAgents.length + ')',
-        c: !needAgents.length ? 'var(--line)' : covered === needAgents.length ? 'var(--good)' : 'var(--crit)', d: { to: 'software' } }
+        c: !needAgents.length ? '#e2e6ee' : covered === needAgents.length ? '#0aac23' : '#dc3c3d', d: { to: 'software' } }
     ];
     $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi drill" title="Click to see these" style="--k:' + x.c + '"' + drill(x.d) + '><div class="v">' + esc(x.v) + '</div><div class="l">' + esc(x.l) + '</div></div>'; }).join('');
   }
@@ -828,15 +888,15 @@
         return n ? '<span class="drill" style="width:' + (100 * n / (max || 1)) + '%;background:' + col + '" title="' + esc(r.t.label) + ' ' + name + ': ' + n + ' overdue. Click to see them"' +
           drill({ to: 'items', tier: r.t.value, status: 'Overdue', type: { KEV: 'KEV', Critical: 'CRIT', Other: 'OTHER' }[name] }) + '></span>' : '';
       };
-      return '<div class="row"><a class="grp"' + drill({ to: 'items', tier: r.t.value, status: 'Overdue' }) + '>' + esc(r.t.label) + '</a><div class="track">' + seg(r.c.KEV, 'var(--s1)', 'KEV') + seg(r.c.Critical, 'var(--s2)', 'Critical') +
-        seg(r.c.Other, 'var(--s3)', 'Other') + '</div><b>' + total + '</b></div>';
+      return '<div class="row"><a class="grp"' + drill({ to: 'items', tier: r.t.value, status: 'Overdue' }) + '>' + esc(r.t.label) + '</a><div class="track">' + seg(r.c.KEV, '#257de0', 'KEV') + seg(r.c.Critical, '#f47230', 'Critical') +
+        seg(r.c.Other, '#00b894', 'Other') + '</div><b>' + total + '</b></div>';
     }).join('') || '<div class="muted">No tiers configured.</div>';
   }
 
   function fwChips(s) {
     if (!s.fw.length) return '<span class="muted">No checklist data</span>';
     return s.fw.map(function (f) {
-      var col = f.below ? 'var(--crit)' : f.pct >= 90 ? 'var(--good)' : 'var(--warn)';
+      var col = f.below ? '#dc3c3d' : f.pct >= 90 ? '#0aac23' : '#fbb315';
       return '<span class="chip drill' + (f.below ? ' bad' : '') + '" title="' + esc(f.sites.join(', ') + ': ' + f.fail + ' of ' + f.total + ' checks failing. Click to see them') + '"' + drill({ to: 'items', sys: s.id, type: 'CHECK' }) + '>' +
         esc(f.label) + ' ' + f.pct + '%<span class="mini"><i style="width:' + f.pct + '%;background:' + col + '"></i></span></span>';
     }).join('');
@@ -1047,7 +1107,7 @@
   }
   function meter(pct, goodAt) {
     if (pct === null) return '<span class="muted">-</span>';
-    var col = pct >= goodAt ? 'var(--good)' : pct >= goodAt - 20 ? 'var(--warn)' : 'var(--crit)';
+    var col = pct >= goodAt ? '#0aac23' : pct >= goodAt - 20 ? '#fbb315' : '#dc3c3d';
     return '<span class="meter"><i style="width:' + pct + '%;background:' + col + '"></i></span>' + pct + '%';
   }
   function renderGroups(all) {
@@ -1065,7 +1125,7 @@
         if (zero) return '<td>' + html + '</td>';
         o.group = gid; return '<td class="drill glink"' + drill(o) + ' title="' + esc((title ? title + '. ' : '') + 'Click to see them') + '">' + html + '</td>';
       };
-      return '<tr' + (gid === groupFilter ? ' style="outline:2px solid var(--accent)"' : '') + '><td><a class="grp" data-id="' + esc(gid) + '">' + esc(r.g.name) + '</a></td>' +
+      return '<tr' + (gid === groupFilter ? ' style="outline:2px solid #3b5bdb"' : '') + '><td><a class="grp" data-id="' + esc(gid) + '">' + esc(r.g.name) + '</a></td>' +
         cell({ to: 'systems' }, '<span class="lnk">' + st.n + '</span>', 'The group\'s tiered systems') +
         cell({ to: 'items' }, '<span class="lnk">' + st.uniq + '</span> <span class="muted">(' + st.open + ' installs)</span>', st.open + ' patch installs across the group\'s tiered systems; ' + st.uniq + ' different patches', !st.open) +
         cell({ to: 'systems', status: ['Overdue'] }, meter(st.cadence, 90), 'Systems with overdue patches') +
@@ -1100,7 +1160,7 @@
     data.groups = all.groups || readGroups(tagged);
     $('scopeNote').innerHTML = group ? '<span class="scopeon">\u26A0 Filtered to <b>' + esc(group.name) + '</b>: ' + data.systems.length + ' of ' + all.systems.length +
       ' tiered systems. Every section shows only these. <button type="button" id="clrGroup" class="primary">Show all systems</button></span>' : '';
-    $('ppt').classList.toggle('scoped', !!group || !!focus);
+    if (group || focus) $('ppt').classList.add('scoped'); else $('ppt').classList.remove('scoped');
     $('focusNote').innerHTML = focusSummary(data); fillFocusList();
     if ($('clrGroup')) $('clrGroup').onclick = function () { setGroup(''); };
     var warn = '';
