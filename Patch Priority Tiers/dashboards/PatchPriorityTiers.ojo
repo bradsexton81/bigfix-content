@@ -22,7 +22,7 @@
   #ppt .selbar > *, #ppt .fchips > *, #ppt .focuslist label > * { margin-right: 8px; }
   #ppt .bar > *, #ppt .chart .track > * { margin-right: 2px; }
 </style>
-<!-- Patch Priority Tiers Dashboard v2.20 (2026-12-22) - BigFix reference example -->
+<!-- Patch Priority Tiers Dashboard v2.21 (2026-12-22) - BigFix reference example -->
 <style>
   #ppt {
     --bg: #f4f6fb; --surface: #ffffff; --surface-2: #f0f3f9; --ink: #191919; --ink-2: #5f6673; --line: #e2e6ee; --axis: #c2c2c2;
@@ -160,7 +160,7 @@
 <div id="ppt" data-theme="light">
   <div class="hero">
     <div>
-      <h2>Patch Priority Tiers <span class="ver">v2.20 (2026-12-22)</span></h2>
+      <h2>Patch Priority Tiers <span class="ver">v2.21 (2026-12-22)</span></h2>
       <div class="tag">Patch cadence, KEV exposure, compliance and required software by system criticality</div>
     </div>
     <div>
@@ -1578,8 +1578,9 @@ if (typeof window.Promise !== 'function') {
     return '<BaselineComponent Name="' + xa(f[0]) + '" IncludeInRelevance="true" SourceSiteURL="' + xa(f[1]) + '" SourceID="' + xa(f[2]) + '" ActionName="' + xa(act.id) + '">\n' +
       '<ActionScript MIMEType="' + xa(act.type) + '">' + cdata(act.script) + '</ActionScript>\n' +
       '<SuccessCriteria Option="OriginalRelevance"></SuccessCriteria>\n' +
-      // BES.xsd allows one Relevance per component, so the Fixlet's clauses are joined with AND.
-      '<Relevance>' + cdata(clauses.length === 1 ? clauses[0] : clauses.map(function (r) { return '(' + r + ')'; }).join(' AND ')) + '</Relevance>\n</BaselineComponent>';
+      // BES.xsd allows one Relevance per component. The Console nests a Fixlet's clauses as ((c1) AND (c2)) AND (c3)...,
+      // so the same form is used here; any other form shows as "source fixlet differs".
+      '<Relevance>' + cdata(clauses.reduce(function (a, c) { return '(' + a + ') AND (' + c + ')'; })) + '</Relevance>\n</BaselineComponent>';
   }
   // Console only: one Multiple Action Group with a member action per selected Fixlet, targeted at the selected systems.
   // ImportXML opens the Console's Take Action dialog so the operator reviews it before anything is deployed.
