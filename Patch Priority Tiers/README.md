@@ -163,7 +163,7 @@ A system counts as affected if it needs a matching patch now, or BigFix saw it n
 
 ## Percent remediated
 
-Each tier's ring shows patches fixed divided by (fixed + still needed) across the tier's systems. A patch counts as fixed when BigFix saw it needed (relevant) and it later stopped being needed (`remediated flag of <bes fixlet result>`), however it was installed. Patches that were never relevant on a system, such as ones a later cumulative update replaced first, aren't counted. With **CVE only** on, both counts use only patches with a CVE.
+Each tier's ring shows patches fixed divided by (fixed + still needed) across the tier's systems. **Remediated in**, at the top of the report, sets the window for "fixed": the last 7, 30 (default), 90 or 180 days, the last 12 months, or all time. "Still needed" is always everything open now, however old. So "29% remediated (last 30 days)" means: of everything that needed patching at any point in the last 30 days, 29% is now installed. The window is saved with your settings and included when you export the report. A patch counts as fixed when BigFix saw it needed (relevant) and it later stopped being needed (`remediated flag of <bes fixlet result>`), however it was installed. Patches that were never relevant on a system, such as ones a later cumulative update replaced first, aren't counted. With **CVE only** on, both counts use only patches with a CVE.
 
 ## How it works
 
@@ -188,6 +188,7 @@ The version shows next to the title in the report. Re-paste the report code when
 
 | Version | Changes |
 | --- | --- |
+| v2.26 (2026-12-23) | **Remediated in** picker at the top (last 7, 30, 90 or 180 days, 12 months, or all time, default 30 days). Percent remediated = patches fixed in that window / (fixed in that window + still needed), and every card and the CVE tracking box say which window. Patches whose CVE list is "Unspecified" no longer count as having a CVE |
 | v2.25 (2026-12-22) | Fixlet viewer in the BigFix UI: click a Fixlet name in Open items, or **View description and actions** in the deploy review, to read the Fixlet's description and each action's script in a pop-up (the description is shown in a sandboxed frame) |
 | v2.24 (2026-12-22) | Fixlets with no default action (most KEV Fixlets) are marked **Review before deploying**, with a Type filter for them. Deploying them asks you to review each Fixlet, pick its action and confirm before **Deploy now** appears. The Console dashboard notes them in the Take Action and baseline messages |
 | v2.23 (2026-12-22) | Deploy fix: Fixlets with no default action (most KEV Fixlets) now deploy their first action, for example "Action 1", instead of a non-existent "Action1" that BigFix refused with HTTP 500 |
