@@ -190,6 +190,7 @@ The version shows next to the title in the report. Re-paste the report code when
 
 | Version | Changes |
 | --- | --- |
+| v2.28 (2026-12-23) | **Computer** search box at the top: type part of a computer name (or pick one from the list) and every section narrows to the matching computers. Works together with Computer group. **Clear** or **Show all systems** resets it |
 | v2.27 (2026-12-23) | **Remediated in** is now a row of buttons: 1 day, 7 days, 30 days, Quarter, 6 months, Year, All time. The window is measured in hours, so 1 day means the last 24 hours |
 | v2.26 (2026-12-23) | **Remediated in** picker at the top (last 7, 30, 90 or 180 days, 12 months, or all time, default 30 days). Percent remediated = patches fixed in that window / (fixed in that window + still needed), and every card and the CVE tracking box say which window. Patches whose CVE list is "Unspecified" no longer count as having a CVE |
 | v2.25 (2026-12-22) | Fixlet viewer in the BigFix UI: click a Fixlet name in Open items, or **View description and actions** in the deploy review, to read the Fixlet's description and each action's script in a pop-up (the description is shown in a sandboxed frame) |
