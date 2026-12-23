@@ -104,6 +104,16 @@ Every setup step has a screenshot in [`images/`](images). System names, user nam
 | [032](images/032-add-files-to-site-dialog.png) | Add files to site dialog |
 | [033](images/033-dashboards-node.png) | Dashboards node |
 | [034](images/034-console-dashboard.png) | Console dashboard |
+| [035](images/035-report-overview.png) | Report overview |
+| [036](images/036-tasks-node.png) | Tasks node |
+| [037](images/037-tier1-task.png) | Tier1 task |
+| [038](images/038-analysis-results.png) | Analysis results |
+| [039](images/039-tier-groups.png) | Tier groups |
+| [040](images/040-github-copy-raw.png) | Github copy raw |
+| [041](images/041-code-selected.png) | Code selected |
+| [042](images/042-cve-multi-select.png) | Cve multi select |
+| [043](images/043-create-baseline-panel.png) | Create baseline panel |
+| [044](images/044-console-create-baseline.png) | Console create baseline |
 
 </details>
 
