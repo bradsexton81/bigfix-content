@@ -114,6 +114,8 @@ Every setup step has a screenshot in [`images/`](images). System names, user nam
 | [042](images/042-cve-multi-select.png) | Cve multi select |
 | [043](images/043-create-baseline-panel.png) | Create baseline panel |
 | [044](images/044-console-create-baseline.png) | Console create baseline |
+| [045](images/045-report-overview.png) | Report overview |
+| [046](images/046-remediated-in-buttons.png) | Remediated in buttons |
 
 </details>
 
